@@ -9,12 +9,13 @@ Experiencia web interactiva y personalizada en español para compartir con un eq
 
 ## Qué incluye
 
-- **16 bolas de nieve ilustradas en SVG**, asignadas sin repetir entre integrantes:
-  - **Perú (3):** Machu Picchu, Plaza de Armas de Cusco y Puente de los Suspiros (Lima).
+- **20 bolas de nieve animadas ilustradas en SVG**, asignadas sin repetir entre integrantes:
+  - **Perú (7):** Machu Picchu, Plaza de Armas de Cusco, Puente de los Suspiros (Lima), Plaza de Armas y el Misti (Arequipa), Mirador de Yanahuara (Arequipa), Monasterio de Santa Catalina (Arequipa) y Cañón del Colca (Arequipa).
   - **Monumentos del mundo (5):** Torre Eiffel (París), Coliseo Romano (Roma), Monte Fuji y Pagoda (Japón), Nueva York en Navidad y Big Ben (Londres).
   - **Clásicas navideñas (8):** Cabaña en la nieve, Árbol y regalos, Farol del bosque, Aldea bajo la aurora, Muñeco de nieve, Trineo bajo la luna, Expreso navideño y Faro de invierno.
-- **Sobre 3D lacrado**, física de bola de nieve agitable (`DeviceMotionEvent` + toque/botón) y **escarcha interactiva** sobre el saludo `¡Hola [Nombre], Feliz Navidad!`.
+- **20 paletas de color y 20 mensajes sobrios de equipo** sin repetir para grupos de hasta 20 personas, con **20 deseos** aleatorios.
+- **Sobre 3D lacrado**, física de bola de nieve agitable (`DeviceMotionEvent` + toque/botón) con escenas animadas en vivo y **escarcha interactiva** sobre el saludo `¡Hola [Nombre], Feliz Navidad!`.
 - **Presentación vertical `9:16` lista para redes sociales** con dos descargas:
   - **Imagen PNG (`1080 × 1920`)**
-  - **Video animado de 5 segundos (`720 × 1280`, 30 fps)** vía `MediaRecorder` (MP4 cuando el navegador lo soporta, con respaldo WebM)
-- **Panel de administrador (`/admin.html`)**: pega la lista del equipo (`Nombre` o `Nombre | dedicatoria opcional`), mezcla o personaliza bolas de nieve con miniaturas en vivo, exporta/importa respaldo JSON y copia **un único enlace comprimido (`#e=...`)** para todo el grupo.
+  - **Video animado de 5 segundos (`720 × 1280`, 30 fps)** vía `MediaRecorder` con las escenas animadas (MP4 cuando el navegador lo soporta, con respaldo WebM)
+- **Panel de administrador (`/admin.html`)**: pega la lista del equipo (`Nombre`, `Nombre | correo@gmail.com | dedicatoria opcional`), mezcla o personaliza bolas de nieve, colores y mensajes con miniaturas en vivo, exporta/importa respaldo JSON y copia **un único enlace comprimido (`#e=...`)** con acceso privado vía Google o búsqueda por nombre.

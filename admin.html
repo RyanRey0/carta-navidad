@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Panel de administrador para crear y compartir un único enlace de cartas de Navidad personalizadas con 16 bolas de nieve (Perú y el mundo).">
+  <meta name="description" content="Panel de administrador para crear y compartir un único enlace de cartas de Navidad personalizadas con 20 bolas de nieve (Perú incl. Arequipa y el mundo), 20 colores y 20 mensajes.">
   <meta name="theme-color" content="#101d28">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101d28'/%3E%3Cpath d='M16 4l2.7 8.4L27 15l-8.3 2.6L16 26l-2.7-8.4L5 15l8.3-2.6L16 4z' fill='%23e2c16b'/%3E%3C/svg%3E">
   <title>Panel de Administrador — Cartas de Navidad</title>
@@ -18,7 +18,7 @@
         <p class="admin-eyebrow">Panel de administrador</p>
         <h1 class="admin-title">Cartas de Navidad para tu equipo</h1>
         <p class="admin-subtitle">
-          Carga los nombres, elige o mezcla las <strong>16 bolas de nieve</strong> (incluidos monumentos del Perú y del mundo) y comparte <strong>un solo enlace</strong> en tu grupo. Todo queda comprimido dentro del enlace, sin servidores ni registros.
+          Carga los nombres, elige o mezcla las <strong>20 bolas de nieve</strong> (incluidos Arequipa, Cusco, Lima y monumentos del mundo), <strong>20 paletas de color</strong> y <strong>20 mensajes</strong>, y comparte <strong>un solo enlace</strong> en tu grupo. Todo queda comprimido dentro del enlace, sin servidores ni registros.
         </p>
       </div>
       <div class="btn-row">
@@ -31,7 +31,7 @@
       <div class="share-box-head">
         <div>
           <h2 class="admin-panel-title">Un solo enlace para todo tu equipo</h2>
-          <p class="admin-panel-desc">No necesitas enviar 16 enlaces distintos: comparte este único enlace en tu grupo y cada persona se identificará con Google (o escribiendo su nombre en privado, sin ver a los demás) para recibir la carta y bola de nieve que le toca.</p>
+          <p class="admin-panel-desc">No necesitas enviar 20 enlaces distintos: comparte este único enlace en tu grupo y cada persona se identificará con Google (o escribiendo su nombre en privado, sin ver a los demás) para recibir la carta y bola de nieve que le toca.</p>
         </div>
         <span id="share-badge" class="share-badge">0 personas · agrega nombres</span>
       </div>
@@ -43,7 +43,9 @@
       </div>
 
       <div class="stats-strip">
-        <span>Escenas distintas asignadas: <strong id="stat-scenes">0</strong> / 16</span>
+        <span>Escenas: <strong id="stat-scenes">0</strong> / 20</span>
+        <span>Colores: <strong id="stat-themes">0</strong> / 20</span>
+        <span>Mensajes únicos: <strong id="stat-msgs">0</strong></span>
         <span>Perú: <strong id="stat-peru">0</strong></span>
         <span>Mundo: <strong id="stat-mundo">0</strong></span>
         <span>Clásicas: <strong id="stat-clasica">0</strong></span>
@@ -130,7 +132,7 @@
 
         <div class="btn-row">
           <button id="shuffle-all-btn" class="btn btn-quiet btn-sm" type="button" style="width: 100%;">
-            🎲 Mezclar bolas de nieve y temas sin repetir
+            🎲 Mezclar bolas, colores y mensajes sin repetir
           </button>
         </div>
       </section>
@@ -140,7 +142,7 @@
         <div class="roster-header">
           <div>
             <h2 class="admin-panel-title">3. Personaliza cada carta</h2>
-            <p class="admin-panel-desc">Asigna cualquiera de las 16 bolas de nieve (Perú, Mundo o Clásicas), edita dedicatorias o abre una vista previa individual.</p>
+            <p class="admin-panel-desc">Asigna cualquiera de las 20 bolas de nieve (Perú incl. Arequipa, Mundo o Clásicas), edita dedicatorias o abre una vista previa individual.</p>
           </div>
           <button id="add-member-btn" class="btn btn-ghost btn-sm" type="button">+ Agregar persona</button>
         </div>
@@ -149,9 +151,9 @@
       </section>
     </div>
 
-    <!-- COLLAPSIBLE 16-GLOBE GALLERY -->
+    <!-- COLLAPSIBLE 20-GLOBE GALLERY -->
     <details id="globe-gallery-details" class="gallery-details">
-      <summary class="gallery-summary">Explorar las 16 bolas de nieve (Perú, Monumentos del mundo y Clásicas)</summary>
+      <summary class="gallery-summary">Explorar las 20 bolas de nieve (Perú incl. Arequipa, Mundo y Clásicas)</summary>
       <div id="globe-gallery-body" class="gallery-body"></div>
     </details>
   </main>

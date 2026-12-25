@@ -43,6 +43,8 @@ const copyTeamUrlBtn = document.getElementById("copy-team-url-btn");
 const openTeamUrlBtn = document.getElementById("open-team-url-btn");
 const shareBadge = document.getElementById("share-badge");
 const statScenes = document.getElementById("stat-scenes");
+const statThemes = document.getElementById("stat-themes");
+const statMsgs = document.getElementById("stat-msgs");
 const statPeru = document.getElementById("stat-peru");
 const statMundo = document.getElementById("stat-mundo");
 const statClasica = document.getElementById("stat-clasica");
@@ -199,6 +201,8 @@ async function refreshShareLinkAndStats() {
   const seq = ++shareUpdateSeq;
 
   const uniqueScenes = new Set();
+  const uniqueThemes = new Set();
+  const uniqueMsgs = new Set();
   let peruCount = 0;
   let mundoCount = 0;
   let clasicaCount = 0;
@@ -206,6 +210,8 @@ async function refreshShareLinkAndStats() {
 
   state.members.forEach((m) => {
     uniqueScenes.add(m.sceneIdx);
+    uniqueThemes.add(m.themeIdx);
+    uniqueMsgs.add(m.customNote ? `note:${m.customNote}` : `msg:${m.msgIdx}`);
     const cat = GLOBE_SCENES[m.sceneIdx]?.category;
     if (cat === "peru") peruCount += 1;
     else if (cat === "mundo") mundoCount += 1;
@@ -214,6 +220,8 @@ async function refreshShareLinkAndStats() {
   });
 
   statScenes.textContent = String(uniqueScenes.size);
+  if (statThemes) statThemes.textContent = String(uniqueThemes.size);
+  if (statMsgs) statMsgs.textContent = String(uniqueMsgs.size);
   statPeru.textContent = String(peruCount);
   statMundo.textContent = String(mundoCount);
   statClasica.textContent = String(clasicaCount);
@@ -337,16 +345,33 @@ function renderRoster() {
     card.querySelector('[data-action="reroll"]').addEventListener("click", () => {
       const rng = mulberry32(hashString(`${member.name}|${Date.now()}|${idx}`));
       const poolLen = getMessagePool(state.relation).length;
-      let nextScene = Math.floor(rng() * GLOBE_SCENES.length);
-      if (nextScene === member.sceneIdx) nextScene = (nextScene + 1) % GLOBE_SCENES.length;
+      const usedScenes = new Set();
+      const usedThemes = new Set();
+      const usedMsgs = new Set();
+      state.members.forEach((other, j) => {
+        if (j === idx) return;
+        usedScenes.add(other.sceneIdx);
+        usedThemes.add(other.themeIdx);
+        usedMsgs.add(other.msgIdx);
+      });
+      const pickUnused = (len, usedSet, currentVal) => {
+        const free = [];
+        for (let k = 0; k < len; k++) {
+          if (k !== currentVal && !usedSet.has(k)) free.push(k);
+        }
+        if (free.length > 0) return free[Math.floor(rng() * free.length)];
+        let next = Math.floor(rng() * len);
+        if (len > 1 && next === currentVal) next = (next + 1) % len;
+        return next;
+      };
       state.members[idx] = {
         ...state.members[idx],
-        sceneIdx: nextScene,
-        themeIdx: Math.floor(rng() * THEMES.length),
+        sceneIdx: pickUnused(GLOBE_SCENES.length, usedScenes, member.sceneIdx),
+        themeIdx: pickUnused(THEMES.length, usedThemes, member.themeIdx),
         baseIdx: Math.floor(rng() * GLOBE_BASES.length),
         snowIdx: Math.floor(rng() * SNOW_STYLES.length),
         plateIdx: Math.floor(rng() * GLOBE_PLATES.length),
-        msgIdx: Math.floor(rng() * poolLen)
+        msgIdx: pickUnused(poolLen, usedMsgs, member.msgIdx)
       };
       renderRoster();
     });
@@ -589,27 +614,32 @@ function init() {
     });
     state.googleAuthDisabled = prevDisabled;
     renderRoster();
-    showToast("Bolas de nieve y temas mezclados sin repetición.");
+    showToast("Bolas de nieve, colores y mensajes mezclados sin repetición.");
   });
 
   addMemberBtn.addEventListener("click", () => {
-    const used = new Set(state.members.map((m) => m.sceneIdx));
-    let freeScene = 0;
-    for (let i = 0; i < GLOBE_SCENES.length; i++) {
-      if (!used.has(i)) { freeScene = i; break; }
-    }
+    const usedScenes = new Set(state.members.map((m) => m.sceneIdx));
+    const usedThemes = new Set(state.members.map((m) => m.themeIdx));
+    const usedMsgs = new Set(state.members.map((m) => m.msgIdx));
+    const poolLen = getMessagePool(state.relation).length;
+    const findFree = (len, usedSet, fallbackIdx) => {
+      for (let i = 0; i < len; i++) {
+        if (!usedSet.has(i)) return i;
+      }
+      return fallbackIdx % len;
+    };
     const idx = state.members.length;
     state.members.push({
       name: `Invitado ${idx + 1}`,
       email: "",
       emailHash: "",
       customNote: "",
-      sceneIdx: freeScene,
-      themeIdx: idx % THEMES.length,
+      sceneIdx: findFree(GLOBE_SCENES.length, usedScenes, idx),
+      themeIdx: findFree(THEMES.length, usedThemes, idx),
       baseIdx: idx % GLOBE_BASES.length,
       snowIdx: idx % SNOW_STYLES.length,
       plateIdx: idx % GLOBE_PLATES.length,
-      msgIdx: idx % getMessagePool(state.relation).length
+      msgIdx: findFree(poolLen, usedMsgs, idx)
     });
     renderRoster();
     const lastInput = document.getElementById(`m-name-${idx}`);

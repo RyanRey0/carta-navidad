@@ -104,6 +104,8 @@ export function getGlobeMotionSpeed(sceneId, magicLevel = 0) {
       return m > 0.05 ? 8 + m * 44 : 0;
     case "trineo":
       return m > 0.05 ? 12 + m * 58 : 0;
+    case "arequipa-colca":
+      return m > 0.05 ? 10 + m * 46 : 0;
     case "faro":
       return 0.55 + m * 1.45;
     case "aurora-aldea":
@@ -208,6 +210,29 @@ export function computeGlobeActorTransform(sceneId, { tSec = 0, motionPhase = 0,
       tf.opacity = 0.78 + 0.22 * Math.sin(tSec * 2.6);
       tf.pivotX = 110;
       tf.pivotY = 126;
+      break;
+    case "arequipa-misti":
+      tf.scaleX = 1 + Math.sin(tSec * (2.5 + m * 2.5)) * (0.015 + m * 0.025);
+      tf.scaleY = tf.scaleX;
+      tf.opacity = 0.85 + 0.15 * Math.sin(tSec * (2.8 + m * 2.4));
+      tf.pivotX = 110;
+      tf.pivotY = 152;
+      break;
+    case "arequipa-yanahuara":
+      tf.rotateDeg = Math.sin(tSec * (2.1 + m * 2.4)) * (2.2 + m * 4.2);
+      tf.opacity = 0.84 + 0.16 * Math.sin(tSec * (2.5 + m * 2.2));
+      tf.pivotX = 110;
+      tf.pivotY = 92;
+      break;
+    case "arequipa-catalina":
+      tf.opacity = 0.8 + 0.2 * Math.sin(tSec * (2.6 + m * 2.8));
+      break;
+    case "arequipa-colca":
+      tf.tx = wrapCentered(motionPhase, -165, 165);
+      tf.ty = Math.sin(tSec * (2.0 + m * 1.8)) * (3 + m * 5) - m * 3;
+      tf.rotateDeg = Math.cos(tSec * (2.0 + m * 1.8)) * (3 + m * 4.5);
+      tf.pivotX = 110;
+      tf.pivotY = 66;
       break;
     default:
       break;
@@ -719,6 +744,105 @@ export function drawGlobeSceneFx(
         ctx.beginPath();
         ctx.moveTo(114 + i * 10 + shift, 158 + i * 7);
         ctx.lineTo(156 + i * 8 + shift, 158 + i * 7);
+        ctx.stroke();
+      }
+      ctx.restore();
+      break;
+    }
+
+    case "arequipa-misti": {
+      // Twinkling Plaza tree lights
+      const treeLights = [
+        [106, 147, "#ff9982"], [114, 152, goldColor], [107, 159, "#fff4c6"], [110, 128, "#ffe596"]
+      ];
+      for (let i = 0; i < treeLights.length; i++) {
+        const [lx, ly, col] = treeLights[i];
+        const tw = 0.4 + 0.6 * Math.abs(Math.sin(tSec * (3.2 + m * 2.4) + i * 1.3));
+        drawMiniStar(ctx, lx, ly, 1.4 + m * 0.8, col, tw);
+      }
+      // Subtle snow mist drifting near Misti's summit
+      for (let i = 0; i < 3; i++) {
+        const mx = 86 + i * 24 + Math.sin(tSec * 1.1 + i * 1.8) * 14;
+        const my = 72 + i * 6;
+        ctx.beginPath();
+        ctx.arc(mx, my, 12 + i * 3, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(235, 244, 255, 0.14)";
+        ctx.globalAlpha = 0.35 + 0.25 * Math.sin(tSec + i);
+        ctx.fill();
+      }
+      if (m > 0.15) {
+        drawMiniFirework(ctx, tSec, 64, 40, 3.4, 0.2, goldColor);
+        drawMiniFirework(ctx, tSec, 156, 44, 3.8, 1.6, "#ffe4ad");
+      }
+      break;
+    }
+
+    case "arequipa-yanahuara": {
+      // Pulsing warm halos inside the 3 sillar arches
+      const pulse = 0.64 + 0.36 * Math.sin(tSec * (2.6 + m * 2.4));
+      const lanterns = [[50, 119, 13], [110, 114, 17], [170, 119, 13]];
+      for (const [lx, ly, lr] of lanterns) {
+        const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, lr + m * 8);
+        lg.addColorStop(0, "rgba(255, 242, 186, 0.72)");
+        lg.addColorStop(1, "rgba(255, 214, 120, 0)");
+        ctx.globalAlpha = pulse * (0.4 + m * 0.38);
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, ly, lr + m * 8, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      drawMiniStar(ctx, 46, 38, 1.4, "#ffffff", 0.35 + 0.55 * Math.abs(Math.sin(tSec * 2.4)));
+      drawMiniStar(ctx, 106, 24, 1.5, goldColor, 0.35 + 0.55 * Math.abs(Math.sin(tSec * 2.9 + 1.1)));
+      if (m > 0.15) {
+        drawShootingStar(ctx, tSec, 32, 50, 162, 24, 4.4, "#fff5cc");
+      }
+      break;
+    }
+
+    case "arequipa-catalina": {
+      // Warm glow pools along the Santa Catalina lanterns
+      const p = 0.62 + 0.38 * Math.sin(tSec * (2.8 + m * 2.4));
+      for (const [lx, ly] of [[72, 92], [110, 99], [148, 92]]) {
+        const lg = ctx.createRadialGradient(lx, ly, 1, lx, ly, 15 + m * 9);
+        lg.addColorStop(0, "rgba(255, 238, 174, 0.74)");
+        lg.addColorStop(1, "rgba(255, 206, 112, 0)");
+        ctx.globalAlpha = p * (0.42 + m * 0.35);
+        ctx.fillStyle = lg;
+        ctx.beginPath();
+        ctx.arc(lx, ly, 15 + m * 9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      // 7 golden fireflies floating along the terracotta/cobalt courtyard
+      for (let i = 0; i < 7; i++) {
+        const fx = 52 + ((i * 22 + tSec * (4 + m * 8)) % 116);
+        const fy = 104 + Math.sin(tSec * (1.8 + m) + i * 1.9) * 16;
+        const alpha = 0.35 + 0.55 * Math.abs(Math.sin(tSec * 3.0 + i * 1.2));
+        drawMiniStar(ctx, fx, fy, 1.2 + m * 0.7, "#ffeaa6", alpha * (0.65 + m * 0.35));
+      }
+      break;
+    }
+
+    case "arequipa-colca": {
+      // Shimmering golden Andean wind glints trailing behind the soaring condor
+      const tailX = 98 + actorTx;
+      const tailY = 68 + actorTy;
+      for (let i = 0; i < 8; i++) {
+        const age = ((tSec * (0.95 + m * 1.1) + i / 8) % 1);
+        const wx = tailX - age * (32 + m * 24);
+        const wy = tailY + Math.sin(tSec * 4 + i * 1.4) * 3.5 + age * 4;
+        drawMiniStar(ctx, wx, wy, (0.9 + (1 - age) * 1.4) * (0.8 + m * 0.35), i % 2 === 0 ? goldColor : "#e8f4ff", (1 - age) * (0.35 + m * 0.45));
+      }
+      // Soft moonlit Colca River reflection lines
+      ctx.save();
+      ctx.strokeStyle = "rgba(214, 240, 255, 0.56)";
+      ctx.lineWidth = 1.4;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const shift = Math.sin(tSec * 1.8 + i * 1.6) * 3;
+        ctx.globalAlpha = 0.25 + 0.32 * Math.abs(Math.sin(tSec * 2.3 + i));
+        ctx.beginPath();
+        ctx.moveTo(104 + shift, 152 + i * 6);
+        ctx.lineTo(116 + shift, 152 + i * 6);
         ctx.stroke();
       }
       ctx.restore();

@@ -1,6 +1,6 @@
 /* ==========================================================================
    Carta Digital de Navidad — Estilos editoriales
-   Incluye: 4 temas HSL, 4 pedestales de bola de nieve, sobre 3D,
+   Incluye: 20 temas HSL, 4 pedestales de bola de nieve, sobre 3D,
    escarcha interactiva, marco vertical 9:16, modal PNG/Video y panel admin.
    ========================================================================== */
 
@@ -150,6 +150,518 @@ html[data-theme="polar"] {
   --frost-ink: hsl(212, 36%, 26%);
   --ui-surface: hsla(214, 38%, 17%, 0.76);
   --ui-surface-hover: hsla(214, 38%, 22%, 0.9);
+}
+
+html[data-theme="zafiro"] {
+  --bg-deep: hsl(226, 52%, 10%);
+  --bg-mid: hsl(222, 44%, 19%);
+  --bg-glow: hsla(44, 68%, 66%, 0.14);
+  --accent: hsl(44, 58%, 68%);
+  --accent-strong: hsl(42, 64%, 56%);
+  --accent-soft: hsla(44, 58%, 68%, 0.18);
+  --accent-line: hsla(220, 44%, 64%, 0.42);
+  --paper: hsl(220, 28%, 96%);
+  --paper-edge: hsl(218, 22%, 85%);
+  --paper-shadow: hsla(226, 62%, 5%, 0.56);
+  --ink: hsl(224, 36%, 16%);
+  --ink-muted: hsl(222, 16%, 39%);
+  --seal: hsl(348, 62%, 34%);
+  --seal-highlight: hsl(348, 54%, 48%);
+  --seal-dark: hsl(348, 70%, 20%);
+  --env-body: hsl(220, 26%, 92%);
+  --env-flap: hsl(220, 22%, 87%);
+  --env-fold: hsl(218, 20%, 82%);
+  --env-inner: hsl(224, 44%, 20%);
+  --env-text: hsl(224, 34%, 18%);
+  --globe-sky-top: hsl(228, 50%, 14%);
+  --globe-sky-bottom: hsl(218, 42%, 28%);
+  --globe-base-top: hsl(222, 24%, 26%);
+  --globe-base-bottom: hsl(224, 30%, 13%);
+  --frost-tint: hsl(216, 48%, 93%);
+  --frost-deep: hsl(218, 34%, 79%);
+  --frost-ink: hsl(224, 38%, 24%);
+  --ui-surface: hsla(226, 44%, 15%, 0.78);
+  --ui-surface-hover: hsla(226, 44%, 20%, 0.9);
+}
+
+html[data-theme="terracota"] {
+  --bg-deep: hsl(14, 42%, 11%);
+  --bg-mid: hsl(18, 38%, 20%);
+  --bg-glow: hsla(38, 76%, 62%, 0.15);
+  --accent: hsl(38, 66%, 64%);
+  --accent-strong: hsl(34, 72%, 52%);
+  --accent-soft: hsla(38, 66%, 64%, 0.18);
+  --accent-line: hsla(16, 48%, 58%, 0.42);
+  --paper: hsl(34, 44%, 95%);
+  --paper-edge: hsl(28, 28%, 84%);
+  --paper-shadow: hsla(14, 58%, 5%, 0.56);
+  --ink: hsl(18, 34%, 16%);
+  --ink-muted: hsl(20, 18%, 38%);
+  --seal: hsl(214, 56%, 32%);
+  --seal-highlight: hsl(214, 50%, 46%);
+  --seal-dark: hsl(216, 62%, 18%);
+  --env-body: hsl(32, 36%, 91%);
+  --env-flap: hsl(30, 30%, 86%);
+  --env-fold: hsl(28, 28%, 81%);
+  --env-inner: hsl(16, 42%, 22%);
+  --env-text: hsl(18, 34%, 18%);
+  --globe-sky-top: hsl(214, 44%, 15%);
+  --globe-sky-bottom: hsl(24, 34%, 28%);
+  --globe-base-top: hsl(20, 30%, 26%);
+  --globe-base-bottom: hsl(18, 34%, 13%);
+  --frost-tint: hsl(34, 44%, 93%);
+  --frost-deep: hsl(28, 28%, 80%);
+  --frost-ink: hsl(18, 36%, 24%);
+  --ui-surface: hsla(14, 38%, 16%, 0.78);
+  --ui-surface-hover: hsla(14, 38%, 22%, 0.9);
+}
+
+html[data-theme="ciruela"] {
+  --bg-deep: hsl(286, 36%, 10%);
+  --bg-mid: hsl(282, 32%, 19%);
+  --bg-glow: hsla(26, 64%, 68%, 0.14);
+  --accent: hsl(28, 56%, 68%);
+  --accent-strong: hsl(24, 62%, 56%);
+  --accent-soft: hsla(28, 56%, 68%, 0.18);
+  --accent-line: hsla(286, 28%, 62%, 0.4);
+  --paper: hsl(320, 22%, 95%);
+  --paper-edge: hsl(300, 16%, 84%);
+  --paper-shadow: hsla(286, 48%, 5%, 0.56);
+  --ink: hsl(288, 28%, 16%);
+  --ink-muted: hsl(286, 14%, 39%);
+  --seal: hsl(160, 44%, 26%);
+  --seal-highlight: hsl(158, 38%, 40%);
+  --seal-dark: hsl(162, 50%, 15%);
+  --env-body: hsl(320, 18%, 92%);
+  --env-flap: hsl(312, 16%, 87%);
+  --env-fold: hsl(306, 14%, 82%);
+  --env-inner: hsl(286, 34%, 20%);
+  --env-text: hsl(288, 28%, 18%);
+  --globe-sky-top: hsl(286, 38%, 14%);
+  --globe-sky-bottom: hsl(276, 30%, 28%);
+  --globe-base-top: hsl(282, 22%, 25%);
+  --globe-base-bottom: hsl(284, 28%, 13%);
+  --frost-tint: hsl(300, 28%, 93%);
+  --frost-deep: hsl(290, 20%, 80%);
+  --frost-ink: hsl(286, 30%, 25%);
+  --ui-surface: hsla(286, 32%, 15%, 0.78);
+  --ui-surface-hover: hsla(286, 32%, 21%, 0.9);
+}
+
+html[data-theme="olivo"] {
+  --bg-deep: hsl(94, 26%, 10%);
+  --bg-mid: hsl(92, 24%, 18%);
+  --bg-glow: hsla(44, 68%, 60%, 0.14);
+  --accent: hsl(44, 62%, 62%);
+  --accent-strong: hsl(40, 66%, 50%);
+  --accent-soft: hsla(44, 62%, 62%, 0.18);
+  --accent-line: hsla(86, 28%, 54%, 0.42);
+  --paper: hsl(48, 34%, 94%);
+  --paper-edge: hsl(46, 22%, 83%);
+  --paper-shadow: hsla(94, 38%, 4%, 0.56);
+  --ink: hsl(96, 24%, 15%);
+  --ink-muted: hsl(94, 12%, 37%);
+  --seal: hsl(350, 58%, 34%);
+  --seal-highlight: hsl(350, 50%, 48%);
+  --seal-dark: hsl(352, 66%, 20%);
+  --env-body: hsl(46, 28%, 91%);
+  --env-flap: hsl(45, 24%, 86%);
+  --env-fold: hsl(44, 20%, 81%);
+  --env-inner: hsl(94, 28%, 19%);
+  --env-text: hsl(96, 24%, 17%);
+  --globe-sky-top: hsl(96, 28%, 13%);
+  --globe-sky-bottom: hsl(110, 24%, 25%);
+  --globe-base-top: hsl(36, 26%, 24%);
+  --globe-base-bottom: hsl(32, 30%, 13%);
+  --frost-tint: hsl(68, 28%, 92%);
+  --frost-deep: hsl(78, 20%, 79%);
+  --frost-ink: hsl(96, 26%, 23%);
+  --ui-surface: hsla(94, 24%, 14%, 0.78);
+  --ui-surface-hover: hsla(94, 24%, 20%, 0.9);
+}
+
+html[data-theme="petroleo"] {
+  --bg-deep: hsl(188, 46%, 9%);
+  --bg-mid: hsl(184, 40%, 17%);
+  --bg-glow: hsla(32, 72%, 62%, 0.14);
+  --accent: hsl(32, 62%, 64%);
+  --accent-strong: hsl(28, 66%, 52%);
+  --accent-soft: hsla(32, 62%, 64%, 0.18);
+  --accent-line: hsla(184, 38%, 58%, 0.42);
+  --paper: hsl(42, 36%, 95%);
+  --paper-edge: hsl(38, 24%, 84%);
+  --paper-shadow: hsla(188, 56%, 4%, 0.56);
+  --ink: hsl(190, 34%, 15%);
+  --ink-muted: hsl(188, 16%, 37%);
+  --seal: hsl(4, 62%, 38%);
+  --seal-highlight: hsl(6, 54%, 52%);
+  --seal-dark: hsl(2, 68%, 22%);
+  --env-body: hsl(40, 28%, 92%);
+  --env-flap: hsl(38, 24%, 87%);
+  --env-fold: hsl(36, 22%, 82%);
+  --env-inner: hsl(188, 42%, 18%);
+  --env-text: hsl(190, 32%, 17%);
+  --globe-sky-top: hsl(190, 48%, 13%);
+  --globe-sky-bottom: hsl(182, 38%, 26%);
+  --globe-base-top: hsl(28, 28%, 24%);
+  --globe-base-bottom: hsl(24, 32%, 12%);
+  --frost-tint: hsl(184, 38%, 93%);
+  --frost-deep: hsl(184, 28%, 79%);
+  --frost-ink: hsl(190, 36%, 22%);
+  --ui-surface: hsla(188, 42%, 14%, 0.78);
+  --ui-surface-hover: hsla(188, 42%, 19%, 0.9);
+}
+
+html[data-theme="cacao"] {
+  --bg-deep: hsl(26, 36%, 10%);
+  --bg-mid: hsl(24, 32%, 18%);
+  --bg-glow: hsla(40, 74%, 62%, 0.14);
+  --accent: hsl(40, 68%, 64%);
+  --accent-strong: hsl(36, 72%, 52%);
+  --accent-soft: hsla(40, 68%, 64%, 0.18);
+  --accent-line: hsla(34, 46%, 56%, 0.42);
+  --paper: hsl(36, 42%, 95%);
+  --paper-edge: hsl(32, 26%, 84%);
+  --paper-shadow: hsla(26, 48%, 4%, 0.56);
+  --ink: hsl(24, 34%, 15%);
+  --ink-muted: hsl(26, 16%, 38%);
+  --seal: hsl(156, 44%, 25%);
+  --seal-highlight: hsl(154, 38%, 39%);
+  --seal-dark: hsl(158, 52%, 14%);
+  --env-body: hsl(35, 34%, 91%);
+  --env-flap: hsl(34, 28%, 86%);
+  --env-fold: hsl(32, 26%, 81%);
+  --env-inner: hsl(24, 36%, 19%);
+  --env-text: hsl(24, 32%, 17%);
+  --globe-sky-top: hsl(24, 34%, 14%);
+  --globe-sky-bottom: hsl(28, 30%, 27%);
+  --globe-base-top: hsl(28, 32%, 24%);
+  --globe-base-bottom: hsl(24, 36%, 12%);
+  --frost-tint: hsl(36, 40%, 93%);
+  --frost-deep: hsl(32, 26%, 80%);
+  --frost-ink: hsl(24, 34%, 23%);
+  --ui-surface: hsla(26, 32%, 14%, 0.78);
+  --ui-surface-hover: hsla(26, 32%, 20%, 0.9);
+}
+
+html[data-theme="indigo"] {
+  --bg-deep: hsl(244, 38%, 11%);
+  --bg-mid: hsl(238, 34%, 20%);
+  --bg-glow: hsla(38, 72%, 64%, 0.14);
+  --accent: hsl(38, 66%, 66%);
+  --accent-strong: hsl(34, 70%, 54%);
+  --accent-soft: hsla(38, 66%, 66%, 0.18);
+  --accent-line: hsla(240, 32%, 64%, 0.42);
+  --paper: hsl(236, 26%, 96%);
+  --paper-edge: hsl(232, 18%, 85%);
+  --paper-shadow: hsla(244, 52%, 5%, 0.56);
+  --ink: hsl(242, 32%, 16%);
+  --ink-muted: hsl(240, 14%, 39%);
+  --seal: hsl(14, 58%, 38%);
+  --seal-highlight: hsl(16, 54%, 52%);
+  --seal-dark: hsl(12, 64%, 22%);
+  --env-body: hsl(236, 22%, 92%);
+  --env-flap: hsl(234, 18%, 87%);
+  --env-fold: hsl(232, 16%, 82%);
+  --env-inner: hsl(242, 36%, 21%);
+  --env-text: hsl(242, 30%, 18%);
+  --globe-sky-top: hsl(244, 42%, 15%);
+  --globe-sky-bottom: hsl(232, 36%, 29%);
+  --globe-base-top: hsl(238, 22%, 26%);
+  --globe-base-bottom: hsl(242, 28%, 14%);
+  --frost-tint: hsl(234, 38%, 94%);
+  --frost-deep: hsl(232, 26%, 81%);
+  --frost-ink: hsl(242, 34%, 25%);
+  --ui-surface: hsla(244, 34%, 16%, 0.78);
+  --ui-surface-hover: hsla(244, 34%, 22%, 0.9);
+}
+
+html[data-theme="granate"] {
+  --bg-deep: hsl(336, 42%, 10%);
+  --bg-mid: hsl(334, 36%, 19%);
+  --bg-glow: hsla(42, 64%, 68%, 0.14);
+  --accent: hsl(42, 56%, 68%);
+  --accent-strong: hsl(38, 62%, 56%);
+  --accent-soft: hsla(42, 56%, 68%, 0.18);
+  --accent-line: hsla(338, 36%, 60%, 0.4);
+  --paper: hsl(345, 30%, 95%);
+  --paper-edge: hsl(340, 20%, 84%);
+  --paper-shadow: hsla(336, 54%, 5%, 0.56);
+  --ink: hsl(336, 30%, 16%);
+  --ink-muted: hsl(336, 14%, 39%);
+  --seal: hsl(158, 42%, 24%);
+  --seal-highlight: hsl(156, 36%, 38%);
+  --seal-dark: hsl(160, 48%, 14%);
+  --env-body: hsl(345, 24%, 92%);
+  --env-flap: hsl(342, 20%, 87%);
+  --env-fold: hsl(340, 18%, 82%);
+  --env-inner: hsl(336, 38%, 20%);
+  --env-text: hsl(336, 28%, 18%);
+  --globe-sky-top: hsl(338, 42%, 14%);
+  --globe-sky-bottom: hsl(332, 34%, 27%);
+  --globe-base-top: hsl(336, 24%, 24%);
+  --globe-base-bottom: hsl(338, 30%, 13%);
+  --frost-tint: hsl(342, 32%, 93%);
+  --frost-deep: hsl(338, 22%, 80%);
+  --frost-ink: hsl(336, 32%, 24%);
+  --ui-surface: hsla(336, 36%, 15%, 0.78);
+  --ui-surface-hover: hsla(336, 36%, 21%, 0.9);
+}
+
+html[data-theme="cipres"] {
+  --bg-deep: hsl(144, 34%, 9%);
+  --bg-mid: hsl(142, 28%, 17%);
+  --bg-glow: hsla(44, 62%, 68%, 0.14);
+  --accent: hsl(44, 58%, 68%);
+  --accent-strong: hsl(40, 64%, 56%);
+  --accent-soft: hsla(44, 58%, 68%, 0.18);
+  --accent-line: hsla(142, 30%, 56%, 0.42);
+  --paper: hsl(48, 30%, 95%);
+  --paper-edge: hsl(44, 20%, 84%);
+  --paper-shadow: hsla(144, 46%, 4%, 0.56);
+  --ink: hsl(146, 30%, 14%);
+  --ink-muted: hsl(144, 14%, 37%);
+  --seal: hsl(354, 60%, 36%);
+  --seal-highlight: hsl(354, 52%, 50%);
+  --seal-dark: hsl(356, 68%, 22%);
+  --env-body: hsl(46, 26%, 92%);
+  --env-flap: hsl(44, 22%, 87%);
+  --env-fold: hsl(42, 18%, 82%);
+  --env-inner: hsl(144, 32%, 18%);
+  --env-text: hsl(146, 28%, 16%);
+  --globe-sky-top: hsl(146, 36%, 13%);
+  --globe-sky-bottom: hsl(140, 30%, 25%);
+  --globe-base-top: hsl(30, 26%, 24%);
+  --globe-base-bottom: hsl(26, 30%, 12%);
+  --frost-tint: hsl(138, 28%, 92%);
+  --frost-deep: hsl(140, 20%, 79%);
+  --frost-ink: hsl(146, 30%, 22%);
+  --ui-surface: hsla(144, 30%, 14%, 0.78);
+  --ui-surface-hover: hsla(144, 30%, 19%, 0.9);
+}
+
+html[data-theme="grafito"] {
+  --bg-deep: hsl(220, 12%, 10%);
+  --bg-mid: hsl(220, 10%, 18%);
+  --bg-glow: hsla(44, 72%, 62%, 0.14);
+  --accent: hsl(44, 66%, 64%);
+  --accent-strong: hsl(40, 72%, 52%);
+  --accent-soft: hsla(44, 66%, 64%, 0.18);
+  --accent-line: hsla(42, 52%, 56%, 0.4);
+  --paper: hsl(40, 24%, 95%);
+  --paper-edge: hsl(38, 16%, 84%);
+  --paper-shadow: hsla(220, 20%, 3%, 0.58);
+  --ink: hsl(220, 16%, 15%);
+  --ink-muted: hsl(220, 8%, 38%);
+  --seal: hsl(350, 60%, 34%);
+  --seal-highlight: hsl(350, 52%, 48%);
+  --seal-dark: hsl(352, 68%, 20%);
+  --env-body: hsl(40, 20%, 92%);
+  --env-flap: hsl(38, 16%, 87%);
+  --env-fold: hsl(36, 14%, 82%);
+  --env-inner: hsl(220, 14%, 19%);
+  --env-text: hsl(220, 16%, 17%);
+  --globe-sky-top: hsl(220, 18%, 13%);
+  --globe-sky-bottom: hsl(216, 16%, 26%);
+  --globe-base-top: hsl(220, 10%, 25%);
+  --globe-base-bottom: hsl(220, 14%, 12%);
+  --frost-tint: hsl(216, 18%, 93%);
+  --frost-deep: hsl(218, 14%, 80%);
+  --frost-ink: hsl(220, 18%, 23%);
+  --ui-surface: hsla(220, 14%, 15%, 0.8);
+  --ui-surface-hover: hsla(220, 14%, 21%, 0.92);
+}
+
+html[data-theme="turquesa"] {
+  --bg-deep: hsl(176, 48%, 9%);
+  --bg-mid: hsl(174, 42%, 17%);
+  --bg-glow: hsla(40, 70%, 62%, 0.14);
+  --accent: hsl(40, 62%, 64%);
+  --accent-strong: hsl(36, 68%, 52%);
+  --accent-soft: hsla(40, 62%, 64%, 0.18);
+  --accent-line: hsla(174, 40%, 56%, 0.42);
+  --paper: hsl(172, 26%, 95%);
+  --paper-edge: hsl(172, 18%, 84%);
+  --paper-shadow: hsla(176, 58%, 4%, 0.56);
+  --ink: hsl(178, 34%, 14%);
+  --ink-muted: hsl(176, 16%, 37%);
+  --seal: hsl(354, 62%, 38%);
+  --seal-highlight: hsl(356, 54%, 52%);
+  --seal-dark: hsl(352, 70%, 22%);
+  --env-body: hsl(172, 22%, 92%);
+  --env-flap: hsl(172, 18%, 87%);
+  --env-fold: hsl(172, 16%, 82%);
+  --env-inner: hsl(176, 44%, 18%);
+  --env-text: hsl(178, 32%, 16%);
+  --globe-sky-top: hsl(178, 48%, 13%);
+  --globe-sky-bottom: hsl(172, 40%, 26%);
+  --globe-base-top: hsl(176, 26%, 24%);
+  --globe-base-bottom: hsl(178, 34%, 12%);
+  --frost-tint: hsl(174, 40%, 93%);
+  --frost-deep: hsl(174, 28%, 79%);
+  --frost-ink: hsl(178, 36%, 22%);
+  --ui-surface: hsla(176, 42%, 14%, 0.78);
+  --ui-surface-hover: hsla(176, 42%, 19%, 0.9);
+}
+
+html[data-theme="cobre"] {
+  --bg-deep: hsl(20, 38%, 10%);
+  --bg-mid: hsl(22, 34%, 19%);
+  --bg-glow: hsla(36, 70%, 66%, 0.14);
+  --accent: hsl(36, 58%, 70%);
+  --accent-strong: hsl(32, 64%, 58%);
+  --accent-soft: hsla(36, 58%, 70%, 0.18);
+  --accent-line: hsla(24, 46%, 56%, 0.42);
+  --paper: hsl(34, 38%, 95%);
+  --paper-edge: hsl(30, 24%, 84%);
+  --paper-shadow: hsla(20, 52%, 4%, 0.56);
+  --ink: hsl(22, 32%, 15%);
+  --ink-muted: hsl(22, 16%, 38%);
+  --seal: hsl(212, 48%, 28%);
+  --seal-highlight: hsl(212, 42%, 42%);
+  --seal-dark: hsl(214, 56%, 16%);
+  --env-body: hsl(33, 32%, 91%);
+  --env-flap: hsl(32, 26%, 86%);
+  --env-fold: hsl(30, 24%, 81%);
+  --env-inner: hsl(22, 38%, 20%);
+  --env-text: hsl(22, 30%, 17%);
+  --globe-sky-top: hsl(212, 38%, 14%);
+  --globe-sky-bottom: hsl(24, 32%, 27%);
+  --globe-base-top: hsl(24, 30%, 25%);
+  --globe-base-bottom: hsl(20, 36%, 12%);
+  --frost-tint: hsl(34, 36%, 93%);
+  --frost-deep: hsl(30, 24%, 80%);
+  --frost-ink: hsl(22, 34%, 23%);
+  --ui-surface: hsla(20, 34%, 15%, 0.78);
+  --ui-surface-hover: hsla(20, 34%, 21%, 0.9);
+}
+
+html[data-theme="amatista"] {
+  --bg-deep: hsl(264, 30%, 11%);
+  --bg-mid: hsl(262, 26%, 20%);
+  --bg-glow: hsla(44, 62%, 68%, 0.14);
+  --accent: hsl(44, 56%, 68%);
+  --accent-strong: hsl(40, 62%, 56%);
+  --accent-soft: hsla(44, 56%, 68%, 0.18);
+  --accent-line: hsla(262, 28%, 62%, 0.4);
+  --paper: hsl(260, 22%, 96%);
+  --paper-edge: hsl(258, 16%, 85%);
+  --paper-shadow: hsla(264, 42%, 5%, 0.56);
+  --ink: hsl(264, 28%, 16%);
+  --ink-muted: hsl(262, 14%, 39%);
+  --seal: hsl(182, 46%, 26%);
+  --seal-highlight: hsl(180, 40%, 40%);
+  --seal-dark: hsl(184, 54%, 15%);
+  --env-body: hsl(260, 18%, 92%);
+  --env-flap: hsl(258, 16%, 87%);
+  --env-fold: hsl(256, 14%, 82%);
+  --env-inner: hsl(264, 30%, 20%);
+  --env-text: hsl(264, 26%, 18%);
+  --globe-sky-top: hsl(266, 34%, 15%);
+  --globe-sky-bottom: hsl(258, 28%, 29%);
+  --globe-base-top: hsl(262, 20%, 26%);
+  --globe-base-bottom: hsl(264, 26%, 13%);
+  --frost-tint: hsl(258, 30%, 94%);
+  --frost-deep: hsl(258, 20%, 81%);
+  --frost-ink: hsl(264, 30%, 24%);
+  --ui-surface: hsla(264, 28%, 16%, 0.78);
+  --ui-surface-hover: hsla(264, 28%, 22%, 0.9);
+}
+
+html[data-theme="salvia"] {
+  --bg-deep: hsl(152, 24%, 11%);
+  --bg-mid: hsl(154, 20%, 19%);
+  --bg-glow: hsla(28, 66%, 64%, 0.14);
+  --accent: hsl(28, 56%, 66%);
+  --accent-strong: hsl(24, 62%, 54%);
+  --accent-soft: hsla(28, 56%, 66%, 0.18);
+  --accent-line: hsla(152, 22%, 56%, 0.4);
+  --paper: hsl(146, 20%, 95%);
+  --paper-edge: hsl(144, 14%, 84%);
+  --paper-shadow: hsla(152, 34%, 5%, 0.54);
+  --ink: hsl(152, 24%, 15%);
+  --ink-muted: hsl(150, 12%, 38%);
+  --seal: hsl(348, 56%, 35%);
+  --seal-highlight: hsl(348, 48%, 49%);
+  --seal-dark: hsl(350, 64%, 21%);
+  --env-body: hsl(146, 16%, 92%);
+  --env-flap: hsl(144, 14%, 87%);
+  --env-fold: hsl(142, 12%, 82%);
+  --env-inner: hsl(152, 24%, 20%);
+  --env-text: hsl(152, 22%, 17%);
+  --globe-sky-top: hsl(154, 26%, 14%);
+  --globe-sky-bottom: hsl(150, 22%, 27%);
+  --globe-base-top: hsl(26, 22%, 25%);
+  --globe-base-bottom: hsl(24, 26%, 13%);
+  --frost-tint: hsl(148, 24%, 93%);
+  --frost-deep: hsl(148, 16%, 80%);
+  --frost-ink: hsl(152, 26%, 23%);
+  --ui-surface: hsla(152, 22%, 15%, 0.78);
+  --ui-surface-hover: hsla(152, 22%, 21%, 0.9);
+}
+
+html[data-theme="marino"] {
+  --bg-deep: hsl(218, 54%, 9%);
+  --bg-mid: hsl(216, 46%, 18%);
+  --bg-glow: hsla(40, 74%, 60%, 0.14);
+  --accent: hsl(40, 66%, 62%);
+  --accent-strong: hsl(36, 72%, 50%);
+  --accent-soft: hsla(40, 66%, 62%, 0.18);
+  --accent-line: hsla(40, 56%, 56%, 0.44);
+  --paper: hsl(38, 38%, 95%);
+  --paper-edge: hsl(36, 24%, 84%);
+  --paper-shadow: hsla(218, 66%, 4%, 0.58);
+  --ink: hsl(218, 38%, 15%);
+  --ink-muted: hsl(216, 18%, 38%);
+  --seal: hsl(356, 66%, 36%);
+  --seal-highlight: hsl(356, 58%, 50%);
+  --seal-dark: hsl(356, 74%, 22%);
+  --env-body: hsl(38, 30%, 92%);
+  --env-flap: hsl(36, 26%, 87%);
+  --env-fold: hsl(34, 24%, 82%);
+  --env-inner: hsl(218, 48%, 19%);
+  --env-text: hsl(218, 36%, 17%);
+  --globe-sky-top: hsl(220, 54%, 13%);
+  --globe-sky-bottom: hsl(214, 46%, 27%);
+  --globe-base-top: hsl(28, 30%, 24%);
+  --globe-base-bottom: hsl(24, 34%, 12%);
+  --frost-tint: hsl(214, 42%, 93%);
+  --frost-deep: hsl(216, 30%, 79%);
+  --frost-ink: hsl(218, 38%, 23%);
+  --ui-surface: hsla(218, 48%, 14%, 0.78);
+  --ui-surface-hover: hsla(218, 48%, 20%, 0.9);
+}
+
+html[data-theme="ebano"] {
+  --bg-deep: hsl(32, 16%, 9%);
+  --bg-mid: hsl(30, 14%, 17%);
+  --bg-glow: hsla(42, 62%, 70%, 0.14);
+  --accent: hsl(42, 54%, 70%);
+  --accent-strong: hsl(38, 60%, 58%);
+  --accent-soft: hsla(42, 54%, 70%, 0.18);
+  --accent-line: hsla(40, 44%, 58%, 0.42);
+  --paper: hsl(38, 32%, 95%);
+  --paper-edge: hsl(36, 20%, 84%);
+  --paper-shadow: hsla(32, 24%, 3%, 0.58);
+  --ink: hsl(30, 20%, 15%);
+  --ink-muted: hsl(30, 10%, 38%);
+  --seal: hsl(352, 62%, 34%);
+  --seal-highlight: hsl(352, 54%, 48%);
+  --seal-dark: hsl(354, 70%, 20%);
+  --env-body: hsl(38, 26%, 92%);
+  --env-flap: hsl(36, 22%, 87%);
+  --env-fold: hsl(34, 20%, 82%);
+  --env-inner: hsl(30, 18%, 18%);
+  --env-text: hsl(30, 18%, 17%);
+  --globe-sky-top: hsl(30, 18%, 13%);
+  --globe-sky-bottom: hsl(34, 16%, 26%);
+  --globe-base-top: hsl(30, 16%, 24%);
+  --globe-base-bottom: hsl(28, 20%, 12%);
+  --frost-tint: hsl(38, 28%, 93%);
+  --frost-deep: hsl(36, 18%, 80%);
+  --frost-ink: hsl(30, 20%, 23%);
+  --ui-surface: hsla(32, 16%, 14%, 0.8);
+  --ui-surface-hover: hsla(32, 16%, 20%, 0.92);
 }
 
 *, *::before, *::after {

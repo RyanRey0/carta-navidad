@@ -1,6 +1,7 @@
 /* ==========================================================================
-   Catálogo editorial: 4 temas, 16 bolas de nieve (Perú, Mundo y Clásicas),
-   4 pedestales, 4 estilos de nieve, 5 placas, 30 mensajes y 16 deseos.
+   Catálogo editorial: 20 temas, 20 bolas de nieve (Perú incl. Arequipa,
+   Mundo y Clásicas), 4 pedestales, 4 estilos de nieve, 5 placas, 20 mensajes
+   de trabajo y 20 deseos.
    ========================================================================== */
 
 export const DEFAULT_GOOGLE_CLIENT_ID =
@@ -34,6 +35,118 @@ export const THEMES = [
     swatch: "linear-gradient(135deg, hsl(214, 42%, 18%), hsl(178, 44%, 56%))",
     themeColor: "#14202f",
     sparkColors: ["#e8e0ad", "#ffffff", "#b8e6e2", "#cfe0f5"]
+  },
+  {
+    id: "zafiro",
+    name: "Zafiro de Medianoche",
+    swatch: "linear-gradient(135deg, hsl(226, 52%, 14%), hsl(44, 58%, 68%))",
+    themeColor: "#0c1427",
+    sparkColors: ["#e2d49a", "#ffffff", "#c8d8f8", "#d4b56a"]
+  },
+  {
+    id: "terracota",
+    name: "Sillar y Terracota",
+    swatch: "linear-gradient(135deg, hsl(14, 42%, 15%), hsl(38, 66%, 64%))",
+    themeColor: "#281410",
+    sparkColors: ["#e8c17a", "#fff3e0", "#df9a7e", "#f4dfc2"]
+  },
+  {
+    id: "ciruela",
+    name: "Ciruela Imperial",
+    swatch: "linear-gradient(135deg, hsl(286, 36%, 14%), hsl(28, 56%, 68%))",
+    themeColor: "#211228",
+    sparkColors: ["#e8c2a0", "#fff5fb", "#d6bce0", "#d49b72"]
+  },
+  {
+    id: "olivo",
+    name: "Olivo Nocturno",
+    swatch: "linear-gradient(135deg, hsl(94, 26%, 13%), hsl(44, 62%, 62%))",
+    themeColor: "#171f12",
+    sparkColors: ["#ebd07e", "#f9f8eb", "#cad4b4", "#d2b45a"]
+  },
+  {
+    id: "petroleo",
+    name: "Azul Petróleo",
+    swatch: "linear-gradient(135deg, hsl(188, 46%, 12%), hsl(32, 62%, 64%))",
+    themeColor: "#0c2023",
+    sparkColors: ["#e8ba8a", "#f2fcfe", "#aed6dc", "#d49860"]
+  },
+  {
+    id: "cacao",
+    name: "Cacao y Canela",
+    swatch: "linear-gradient(135deg, hsl(26, 36%, 13%), hsl(40, 68%, 64%))",
+    themeColor: "#231710",
+    sparkColors: ["#ecc67e", "#fff4e2", "#d8be9e", "#d4a456"]
+  },
+  {
+    id: "indigo",
+    name: "Índigo Andino",
+    swatch: "linear-gradient(135deg, hsl(244, 38%, 14%), hsl(38, 66%, 66%))",
+    themeColor: "#141126",
+    sparkColors: ["#ecc884", "#f5f4ff", "#c8c4e8", "#d8a85e"]
+  },
+  {
+    id: "granate",
+    name: "Granate Reserva",
+    swatch: "linear-gradient(135deg, hsl(336, 42%, 14%), hsl(42, 56%, 68%))",
+    themeColor: "#260f19",
+    sparkColors: ["#e6d09c", "#fff2f6", "#ddb4c4", "#cfa872"]
+  },
+  {
+    id: "cipres",
+    name: "Ciprés Alpino",
+    swatch: "linear-gradient(135deg, hsl(144, 34%, 12%), hsl(44, 58%, 68%))",
+    themeColor: "#0f2016",
+    sparkColors: ["#e8d29c", "#f4fff7", "#b8d6c2", "#cfb26e"]
+  },
+  {
+    id: "grafito",
+    name: "Grafito y Oro",
+    swatch: "linear-gradient(135deg, hsl(220, 12%, 14%), hsl(44, 66%, 64%))",
+    themeColor: "#17191d",
+    sparkColors: ["#ebd080", "#f8f9fa", "#d0d4dc", "#d4b054"]
+  },
+  {
+    id: "turquesa",
+    name: "Lago Titicaca",
+    swatch: "linear-gradient(135deg, hsl(176, 48%, 12%), hsl(40, 62%, 64%))",
+    themeColor: "#0c2220",
+    sparkColors: ["#e8c682", "#f2fefd", "#b0ded9", "#cfa45a"]
+  },
+  {
+    id: "cobre",
+    name: "Cobre de Invierno",
+    swatch: "linear-gradient(135deg, hsl(20, 38%, 14%), hsl(36, 58%, 70%))",
+    themeColor: "#26160f",
+    sparkColors: ["#edd0a6", "#fff5ea", "#e0beaa", "#d4a270"]
+  },
+  {
+    id: "amatista",
+    name: "Noche Amatista",
+    swatch: "linear-gradient(135deg, hsl(264, 30%, 14%), hsl(44, 56%, 68%))",
+    themeColor: "#1b1425",
+    sparkColors: ["#e8d29e", "#f7f4ff", "#cfc4e2", "#ceb070"]
+  },
+  {
+    id: "salvia",
+    name: "Salvia y Nieve",
+    swatch: "linear-gradient(135deg, hsl(152, 24%, 14%), hsl(28, 56%, 66%))",
+    themeColor: "#15221c",
+    sparkColors: ["#e6be9a", "#f4faf6", "#bed4c6", "#cc986e"]
+  },
+  {
+    id: "marino",
+    name: "Azul Marino Clásico",
+    swatch: "linear-gradient(135deg, hsl(218, 54%, 13%), hsl(40, 66%, 62%))",
+    themeColor: "#0b1423",
+    sparkColors: ["#ecc478", "#f4f8ff", "#bacce8", "#d2a452"]
+  },
+  {
+    id: "ebano",
+    name: "Ébano y Champán",
+    swatch: "linear-gradient(135deg, hsl(32, 16%, 13%), hsl(42, 54%, 70%))",
+    themeColor: "#1b1814",
+    sparkColors: ["#ead8ad", "#faf8f4", "#d8d0c4", "#cfba86"]
   }
 ];
 
@@ -942,6 +1055,219 @@ export const GLOBE_SCENES = [
         <rect x="91" y="130" width="6" height="14" rx="2" fill="hsl(214, 28%, 18%)"/>
         <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(206, 42%, 97%)"/>
       </svg>`
+  },
+
+  /* ===================== AREQUIPA, PERÚ (4) ===================== */
+  {
+    id: "arequipa-misti",
+    name: "Plaza de Armas y el Misti",
+    location: "Arequipa, Perú",
+    category: "peru",
+    sceneSvg: `
+      <svg viewBox="0 0 220 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="aqpMistiGlow" cx="50%" cy="62%" r="48%">
+            <stop offset="0%" stop-color="hsla(38, 92%, 74%, 0.42)"/>
+            <stop offset="100%" stop-color="hsla(38, 92%, 74%, 0)"/>
+          </radialGradient>
+        </defs>
+        <circle cx="48" cy="36" r="1.4" fill="#fff" opacity="0.82"/>
+        <circle cx="94" cy="24" r="1.3" fill="#f7dfa4" opacity="0.84"/>
+        <circle cx="144" cy="30" r="1.5" fill="#fff" opacity="0.78"/>
+        <circle cx="174" cy="48" r="1.2" fill="#f7dfa4" opacity="0.72"/>
+        <circle cx="110" cy="126" r="72" fill="url(#aqpMistiGlow)"/>
+        <!-- Volcán Misti -->
+        <polygon points="18,142 96,62 124,62 204,142" fill="hsl(218, 28%, 26%)"/>
+        <polygon points="96,62 124,62 146,96 128,89 118,98 106,88 94,96 82,88 74,95" fill="hsl(206, 46%, 95%)" opacity="0.92"/>
+        <polygon points="110,62 124,62 204,142 134,142" fill="hsl(220, 32%, 18%)" opacity="0.45"/>
+        <!-- Catedral de Arequipa (sillar blanco) -->
+        <rect x="26" y="122" width="168" height="36" fill="hsl(36, 30%, 88%)"/>
+        <rect x="24" y="118" width="172" height="5" fill="hsl(36, 26%, 94%)"/>
+        <!-- Portales inferiores -->
+        <g fill="hsl(38, 92%, 70%)" opacity="0.85">
+          <path d="M36 158 V142 A6 6 0 0 1 48 142 V158 Z"/>
+          <path d="M56 158 V142 A6 6 0 0 1 68 142 V158 Z"/>
+          <path d="M76 158 V142 A6 6 0 0 1 88 142 V158 Z"/>
+          <path d="M132 158 V142 A6 6 0 0 1 144 142 V158 Z"/>
+          <path d="M152 158 V142 A6 6 0 0 1 164 142 V158 Z"/>
+          <path d="M172 158 V142 A6 6 0 0 1 184 142 V158 Z"/>
+        </g>
+        <!-- Torres gemelas neorrenacentistas -->
+        <rect x="52" y="92" width="22" height="66" fill="hsl(36, 28%, 90%)"/>
+        <rect x="50" y="90" width="26" height="4" fill="hsl(36, 24%, 95%)"/>
+        <polygon points="54,90 63,56 72,90" fill="hsl(36, 24%, 82%)"/>
+        <path d="M63 50 V58 M60 53 H66" stroke="hsl(42, 82%, 74%)" stroke-width="1.4"/>
+        <rect x="59" y="102" width="8" height="12" rx="4" fill="hsl(40, 96%, 72%)"/>
+        <rect x="146" y="92" width="22" height="66" fill="hsl(36, 28%, 90%)"/>
+        <rect x="144" y="90" width="26" height="4" fill="hsl(36, 24%, 95%)"/>
+        <polygon points="148,90 157,56 166,90" fill="hsl(36, 24%, 82%)"/>
+        <path d="M157 50 V58 M154 53 H160" stroke="hsl(42, 82%, 74%)" stroke-width="1.4"/>
+        <rect x="153" y="102" width="8" height="12" rx="4" fill="hsl(40, 96%, 72%)"/>
+        <!-- Arco central -->
+        <path d="M98 158 V136 A12 12 0 0 1 122 136 V158 Z" fill="hsl(38, 96%, 74%)"/>
+        <path d="M88 122 Q110 102 132 122 Z" fill="hsl(36, 28%, 84%)"/>
+        <circle cx="110" cy="112" r="4.5" fill="hsl(42, 96%, 78%)"/>
+        <g data-anim-role="actor">
+          <path d="M30 124 Q60 134 90 124 M130 124 Q160 134 190 124" fill="none" stroke="hsl(42, 94%, 76%)" stroke-width="1.4" stroke-dasharray="2 3"/>
+          <polygon points="99,165 110,136 121,165" fill="hsl(154, 48%, 22%)"/>
+          <polygon points="103,152 110,130 117,152" fill="hsl(154, 46%, 28%)"/>
+          <circle cx="110" cy="128" r="2.8" fill="hsl(44, 96%, 78%)"/>
+          <circle cx="106" cy="147" r="1.6" fill="hsl(4, 74%, 56%)"/>
+          <circle cx="114" cy="152" r="1.6" fill="hsl(44, 92%, 74%)"/>
+          <circle cx="107" cy="159" r="1.6" fill="hsl(44, 92%, 74%)"/>
+        </g>
+        <path d="M-10 164 Q60 154 110 162 Q166 170 230 156 L230 225 L-10 225 Z" fill="hsl(36, 34%, 94%)"/>
+        <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(36, 40%, 98%)"/>
+      </svg>`
+  },
+  {
+    id: "arequipa-yanahuara",
+    name: "Mirador de Yanahuara",
+    location: "Arequipa, Perú",
+    category: "peru",
+    sceneSvg: `
+      <svg viewBox="0 0 220 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="aqpYanaGlow" cx="50%" cy="56%" r="46%">
+            <stop offset="0%" stop-color="hsla(38, 92%, 74%, 0.44)"/>
+            <stop offset="100%" stop-color="hsla(38, 92%, 74%, 0)"/>
+          </radialGradient>
+        </defs>
+        <circle cx="46" cy="38" r="1.4" fill="#fff" opacity="0.82"/>
+        <circle cx="106" cy="24" r="1.4" fill="#f7dfa4" opacity="0.86"/>
+        <circle cx="154" cy="34" r="1.5" fill="#fff" opacity="0.78"/>
+        <circle cx="176" cy="58" r="1.2" fill="#f7dfa4" opacity="0.72"/>
+        <circle cx="110" cy="122" r="70" fill="url(#aqpYanaGlow)"/>
+        <!-- Volcán Misti visto desde el arco central -->
+        <polygon points="48,144 100,66 122,66 176,144" fill="hsl(216, 30%, 26%)"/>
+        <polygon points="100,66 122,66 138,94 124,87 114,96 105,87 95,94 86,88" fill="hsl(206, 48%, 96%)" opacity="0.94"/>
+        <!-- Silueta de la ciudad al pie del Misti -->
+        <path d="M18 144 H202 V158 H18 Z" fill="hsl(218, 28%, 18%)"/>
+        <g fill="hsl(40, 92%, 74%)" opacity="0.72">
+          <circle cx="66" cy="149" r="1.3"/><circle cx="78" cy="147" r="1.1"/><circle cx="94" cy="150" r="1.4"/>
+          <circle cx="114" cy="148" r="1.3"/><circle cx="128" cy="150" r="1.2"/><circle cx="144" cy="147" r="1.3"/>
+        </g>
+        <!-- Portal triple de sillar tallado -->
+        <path d="M8,78 H212 V164 H190 V120 A20,24 0 0 0 150,120 V164 H134 V116 A24,30 0 0 0 86,116 V164 H70 V120 A20,24 0 0 0 30,120 V164 H8 Z" fill="hsl(36, 28%, 88%)" stroke="hsl(32, 20%, 72%)" stroke-width="1"/>
+        <!-- Cornisa superior con nieve -->
+        <rect x="6" y="72" width="208" height="8" rx="1.5" fill="hsl(36, 24%, 93%)"/>
+        <path d="M8 72 H212" stroke="hsl(206, 48%, 97%)" stroke-width="2.4"/>
+        <!-- Líneas de sillar -->
+        <path d="M8 88 H212 M18 102 H32 M188 102 H202 M72 102 H88 M132 102 H148" stroke="hsl(32, 18%, 74%)" stroke-width="0.9" opacity="0.7"/>
+        <!-- Faroles coloniales colgantes dentro de los arcos -->
+        <g data-anim-role="actor">
+          <line x1="50" y1="96" x2="50" y2="114" stroke="hsl(212, 22%, 20%)" stroke-width="1.5"/>
+          <circle cx="50" cy="119" r="8" fill="hsla(40, 98%, 74%, 0.42)"/>
+          <rect x="46.5" y="114" width="7" height="9" rx="1.5" fill="hsl(42, 98%, 80%)" stroke="hsl(212, 22%, 20%)" stroke-width="1.1"/>
+          <line x1="110" y1="86" x2="110" y2="108" stroke="hsl(212, 22%, 20%)" stroke-width="1.6"/>
+          <circle cx="110" cy="114" r="10" fill="hsla(40, 98%, 74%, 0.48)"/>
+          <rect x="106" y="108" width="8" height="10.5" rx="1.6" fill="hsl(44, 98%, 82%)" stroke="hsl(212, 22%, 20%)" stroke-width="1.1"/>
+          <line x1="170" y1="96" x2="170" y2="114" stroke="hsl(212, 22%, 20%)" stroke-width="1.5"/>
+          <circle cx="170" cy="119" r="8" fill="hsla(40, 98%, 74%, 0.42)"/>
+          <rect x="166.5" y="114" width="7" height="9" rx="1.5" fill="hsl(42, 98%, 80%)" stroke="hsl(212, 22%, 20%)" stroke-width="1.1"/>
+        </g>
+        <path d="M-10 166 Q60 156 110 164 Q166 172 230 158 L230 225 L-10 225 Z" fill="hsl(36, 34%, 94%)"/>
+        <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(36, 40%, 98%)"/>
+      </svg>`
+  },
+  {
+    id: "arequipa-catalina",
+    name: "Monasterio de Santa Catalina",
+    location: "Arequipa, Perú",
+    category: "peru",
+    sceneSvg: `
+      <svg viewBox="0 0 220 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="aqpCatGlow" cx="50%" cy="56%" r="46%">
+            <stop offset="0%" stop-color="hsla(36, 94%, 72%, 0.48)"/>
+            <stop offset="100%" stop-color="hsla(36, 94%, 72%, 0)"/>
+          </radialGradient>
+        </defs>
+        <circle cx="88" cy="28" r="1.4" fill="#fff" opacity="0.82"/>
+        <circle cx="116" cy="40" r="1.3" fill="#f7dfa4" opacity="0.84"/>
+        <circle cx="136" cy="26" r="1.5" fill="#fff" opacity="0.78"/>
+        <circle cx="110" cy="126" r="68" fill="url(#aqpCatGlow)"/>
+        <!-- Callejón empedrado y arco de fondo -->
+        <polygon points="62,166 96,120 124,120 158,166" fill="hsl(30, 18%, 48%)"/>
+        <rect x="84" y="96" width="52" height="44" fill="hsl(36, 26%, 88%)"/>
+        <path d="M98 140 V120 A12 12 0 0 1 122 120 V140 Z" fill="hsl(214, 34%, 20%)"/>
+        <!-- Muro colonial izquierdo rojo terracota -->
+        <polygon points="0,48 92,98 92,150 0,174" fill="hsl(10, 56%, 38%)"/>
+        <polygon points="0,44 94,95 92,100 0,52" fill="hsl(36, 30%, 92%)"/>
+        <rect x="26" y="106" width="16" height="24" rx="2" fill="hsl(40, 96%, 72%)" stroke="hsl(36, 24%, 88%)" stroke-width="1.4"/>
+        <rect x="58" y="114" width="12" height="18" rx="1.5" fill="hsl(40, 96%, 72%)" stroke="hsl(36, 24%, 88%)" stroke-width="1.2"/>
+        <!-- Muro colonial derecho azul cobalto -->
+        <polygon points="220,48 128,98 128,150 220,174" fill="hsl(216, 62%, 34%)"/>
+        <polygon points="220,44 126,95 128,100 220,52" fill="hsl(36, 30%, 92%)"/>
+        <rect x="176" y="106" width="16" height="24" rx="2" fill="hsl(40, 96%, 72%)" stroke="hsl(36, 24%, 88%)" stroke-width="1.4"/>
+        <rect x="150" y="114" width="12" height="18" rx="1.5" fill="hsl(40, 96%, 72%)" stroke="hsl(36, 24%, 88%)" stroke-width="1.2"/>
+        <!-- Macetas con geranios rojos -->
+        <circle cx="52" cy="148" r="7" fill="hsl(152, 42%, 22%)"/>
+        <circle cx="50" cy="144" r="2.6" fill="hsl(352, 74%, 52%)"/>
+        <circle cx="55" cy="146" r="2.2" fill="hsl(352, 72%, 56%)"/>
+        <circle cx="168" cy="148" r="7" fill="hsl(152, 42%, 22%)"/>
+        <circle cx="166" cy="144" r="2.5" fill="hsl(352, 74%, 52%)"/>
+        <circle cx="171" cy="146" r="2.2" fill="hsl(352, 72%, 56%)"/>
+        <!-- Guirnaldas y faroles navideños -->
+        <g data-anim-role="actor">
+          <path d="M22 66 Q110 108 198 66" fill="none" stroke="hsl(42, 90%, 72%)" stroke-width="1.4"/>
+          <path d="M48 82 Q110 116 172 82" fill="none" stroke="hsl(42, 90%, 72%)" stroke-width="1.2"/>
+          <circle cx="56" cy="84" r="3" fill="hsl(44, 98%, 82%)"/>
+          <circle cx="84" cy="94" r="2.8" fill="hsl(40, 96%, 76%)"/>
+          <circle cx="110" cy="99" r="3.4" fill="hsl(44, 98%, 86%)"/>
+          <circle cx="136" cy="94" r="2.8" fill="hsl(40, 96%, 76%)"/>
+          <circle cx="164" cy="84" r="3" fill="hsl(44, 98%, 82%)"/>
+          <circle cx="72" cy="92" r="9" fill="hsla(40, 98%, 74%, 0.28)"/>
+          <circle cx="148" cy="92" r="9" fill="hsla(40, 98%, 74%, 0.28)"/>
+        </g>
+        <path d="M-10 166 Q60 156 110 164 Q166 172 230 158 L230 225 L-10 225 Z" fill="hsl(36, 36%, 94%)"/>
+        <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(36, 42%, 98%)"/>
+      </svg>`
+  },
+  {
+    id: "arequipa-colca",
+    name: "Cañón del Colca",
+    location: "Arequipa, Perú",
+    category: "peru",
+    sceneSvg: `
+      <svg viewBox="0 0 220 220" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="aqpColcaGlow" cx="50%" cy="38%" r="44%">
+            <stop offset="0%" stop-color="hsla(42, 86%, 82%, 0.52)"/>
+            <stop offset="100%" stop-color="hsla(42, 86%, 82%, 0)"/>
+          </radialGradient>
+        </defs>
+        <circle cx="110" cy="70" r="64" fill="url(#aqpColcaGlow)"/>
+        <circle cx="162" cy="48" r="14" fill="hsl(44, 78%, 90%)" opacity="0.92"/>
+        <circle cx="168" cy="44" r="12" fill="hsl(212, 46%, 16%)"/>
+        <circle cx="48" cy="38" r="1.4" fill="#fff" opacity="0.82"/>
+        <circle cx="88" cy="28" r="1.3" fill="#f7dfa4" opacity="0.84"/>
+        <circle cx="132" cy="34" r="1.2" fill="#fff" opacity="0.72"/>
+        <!-- Cumbres andinas lejanas -->
+        <polygon points="-8,136 44,86 92,126 146,82 228,138 228,180 -8,180" fill="hsl(216, 28%, 24%)"/>
+        <polygon points="44,86 30,104 46,101 58,107" fill="hsl(206, 44%, 92%)" opacity="0.78"/>
+        <polygon points="146,82 128,102 146,98 164,104" fill="hsl(206, 44%, 92%)" opacity="0.78"/>
+        <!-- Laderas en terrazas del Cañón del Colca -->
+        <path d="M-8 104 L98 148 L98 182 L-8 182 Z" fill="hsl(22, 28%, 28%)"/>
+        <path d="M228 102 L122 148 L122 182 L228 182 Z" fill="hsl(24, 24%, 24%)"/>
+        <path d="M0 120 L80 150 M0 136 L74 162 M220 118 L140 150 M220 134 L146 162" stroke="hsl(36, 30%, 72%)" stroke-width="2" opacity="0.65"/>
+        <path d="M0 114 L76 144 M220 112 L144 144" stroke="hsl(204, 46%, 94%)" stroke-width="2.2" opacity="0.82"/>
+        <!-- Río Colca reflejando la luna -->
+        <path d="M98 146 Q114 156 104 168 L122 168 Q128 156 118 146 Z" fill="hsl(202, 54%, 64%)" opacity="0.75"/>
+        <!-- Cóndor andino planeando -->
+        <g data-anim-role="actor">
+          <path d="M76 62 L66 56 M79 65 L68 62 M83 68 L74 68 M144 62 L154 56 M141 65 L152 62 M137 68 L146 68" stroke="hsl(214, 24%, 14%)" stroke-width="2.2" stroke-linecap="round"/>
+          <path d="M76 63 Q96 58 108 66 Q110 72 106 76 Q92 67 78 68 Z" fill="hsl(214, 26%, 14%)"/>
+          <path d="M144 63 Q124 58 112 66 Q110 72 114 76 Q128 67 142 68 Z" fill="hsl(214, 26%, 14%)"/>
+          <path d="M84 63 Q96 60 105 64" fill="none" stroke="hsl(206, 38%, 92%)" stroke-width="1.6"/>
+          <path d="M136 63 Q124 60 115 64" fill="none" stroke="hsl(206, 38%, 92%)" stroke-width="1.6"/>
+          <ellipse cx="110" cy="68" rx="6.5" ry="4" fill="hsl(214, 26%, 12%)"/>
+          <ellipse cx="110" cy="65" rx="4.2" ry="2.2" fill="hsl(206, 44%, 95%)"/>
+          <circle cx="110" cy="62" r="2" fill="hsl(350, 28%, 54%)"/>
+        </g>
+        <path d="M-10 168 Q62 156 110 166 Q166 174 230 158 L230 225 L-10 225 Z" fill="hsl(206, 40%, 95%)"/>
+        <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(206, 46%, 98%)"/>
+      </svg>`
   }
 ];
 
@@ -1001,12 +1327,26 @@ export const MESSAGES = {
     "Todo el ruido del año se calma cuando estás cerca. Que esta Navidad te llene de paz, ternura y esa alegría bonita que solo tú sabes despertar."
   ],
   trabajo: [
-    "Ha sido un verdadero gusto compartir retos, ideas y logros contigo este año. Te deseo unas fiestas de verdadero descanso y un año nuevo lleno de salud y proyectos felices.",
-    "Gracias por tu compromiso, tu buena disposición y el compañerismo de cada día. Que esta Navidad te regale pausa, celebración con los tuyos y energía renovada.",
-    "Cerramos una etapa con mucho aprendizaje y grandes resultados en equipo. Te envío mis mejores deseos de paz, bienestar y éxito en todo lo que viene.",
-    "Ojalá estos días te permitan desconectar por completo, disfrutar de tu gente y volver el próximo año con nuevos motivos para sonreír. ¡Muy feliz Navidad!",
-    "Más allá de las metas y los pendientes, trabajar con personas valiosas marca la diferencia. Gracias por este año compartido y felicidades en estas fiestas.",
-    "Que la serenidad y el optimismo te acompañen durante toda esta temporada. Te deseo una excelente Navidad y un año venidero repleto de buenas oportunidades."
+    "Este año puso a prueba al equipo con un proyecto exigente, y tu aporte marcó una diferencia real en cada etapa. Te deseo unas fiestas tranquilas, mucha salud y nuevos retos que nos permitan seguir creciendo juntos.",
+    "Cerrar un proyecto tan intenso solo es posible cuando se trabaja con personas comprometidas y confiables. Que esta Navidad te regale un descanso merecido, salud y un gran comienzo para los desafíos del próximo año.",
+    "Gracias por tu criterio, constancia y disposición durante los momentos más demandantes de este proyecto. Te deseo una Navidad serena junto a los tuyos, buena salud y un año lleno de crecimiento compartido.",
+    "Más allá de los entregables y los plazos ajustados, lo más valioso de este año ha sido construir resultados sólidos en equipo. Que estas fiestas traigan descanso, salud y nuevos retos a la altura de tu talento.",
+    "Ha sido un año de mucho esfuerzo y aprendizaje frente a un proyecto complejo, y contar con tu trabajo hizo todo más llevadero. Te envío mis mejores deseos de salud, calma y nuevos logros juntos en el año que inicia.",
+    "Tu rigor y compromiso fueron claves para sacar adelante cada hito de este proyecto tan exigente. Te deseo una feliz Navidad, tiempo de calidad con tu familia, salud firme y muchos éxitos en los retos que vienen.",
+    "En los meses de mayor presión se nota verdaderamente el valor de un buen equipo, y tu dedicación estuvo siempre a la altura. Que cierres el año con salud, descanso y energía renovada para seguir creciendo juntos.",
+    "Gracias por sumar claridad, responsabilidad y buena actitud incluso en las jornadas más intensas del año. Te deseo unas excelentes fiestas, salud para ti y los tuyos, y un año nuevo con proyectos igual de estimulantes.",
+    "Terminamos un ciclo exigente con la satisfacción de haber respondido juntos ante cada desafío. Que esta Navidad te brinde pausa, bienestar y salud, y que el próximo año nos traiga nuevos retos para seguir avanzando.",
+    "Compartir un proyecto tan retador contigo dejó aprendizajes valiosos y resultados de los que podemos sentirnos orgullosos. Te deseo unas fiestas serenas, mucha salud y un año venidero de continuo crecimiento profesional.",
+    "Aprecio sinceramente tu entrega y la calidad con la que asumiste cada parte de este proyecto. Que estas fechas te permitan desconectar con tranquilidad, cuidar tu salud y recargar fuerzas para los próximos desafíos.",
+    "Sacar adelante un año tan intenso requirió coordinación, paciencia y esfuerzo constante, y tu participación fue fundamental. Te deseo una muy feliz Navidad, salud y la oportunidad de seguir construyendo juntos en el nuevo año.",
+    "Gracias por tu profesionalismo y por mantener el foco incluso cuando el ritmo del proyecto exigía el máximo. Que esta Navidad sea un espacio de verdadero descanso, salud y buenos momentos con quienes más quieres.",
+    "Ha sido muy gratificante enfrentar metas ambiciosas y ver cómo el equipo crecía con cada reto superado. Te deseo paz en estas fiestas, excelente salud y un año lleno de nuevos proyectos compartidos.",
+    "Tu iniciativa y sentido de responsabilidad aportaron estabilidad en los momentos decisivos de este año. Que tengas una Navidad tranquila, buena salud y un año nuevo repleto de oportunidades para seguir creciendo juntos.",
+    "Detrás de cada avance que logramos en este proyecto hay horas de trabajo serio y colaboración genuina. Gracias por ser parte clave de ello; te deseo salud, descanso y grandes desafíos para el próximo ciclo.",
+    "Cerramos un año intenso con la certeza de haber formado un equipo más sólido y preparado. Que estas fiestas te traigan bienestar, salud para tu hogar y el entusiasmo necesario para los retos que vienen.",
+    "Valorar el camino recorrido este año significa reconocer el esfuerzo y la templanza que pusiste en cada tarea. Te deseo una Navidad apacible, salud duradera y un nuevo año en el que sigamos creciendo juntos.",
+    "Trabajar bajo retos exigentes confirma lo importante que es rodearse de profesionales íntegros y solidarios. Que disfrutes unas felices fiestas, con mucha salud y metas renovadas para el año que comienza.",
+    "Gracias por tu apoyo constante y por haber hecho posible que superáramos juntos un proyecto de alta exigencia. Te deseo una feliz Navidad, descanso merecido, buena salud y nuevos retos que nos sigan impulsando."
   ],
   general: [
     "Que esta Navidad traiga calma a tus días, alegría sincera en tu mesa y razones bonitas para sonreír. Te envío un abrazo cálido y los mejores deseos para el nuevo año.",
@@ -1034,7 +1374,11 @@ export const WISHES = [
   "Que aprendas algo nuevo que te entusiasme de verdad.",
   "Que las luces de diciembre te recuerden todo lo que lograste.",
   "Que nunca falte una canción bonita para celebrar el camino.",
-  "Que tu hogar siempre sea un lugar seguro para volver."
+  "Que tu hogar siempre sea un lugar seguro para volver.",
+  "Que la salud y la claridad te acompañen en cada reto del nuevo año.",
+  "Que cada proyecto exigente se convierta en un logro compartido.",
+  "Que sigamos creciendo juntos con buenos propósitos y metas firmes.",
+  "Que estos días de pausa renueven tu energía para todo lo que viene."
 ];
 
 /* ================= UTILIDADES Y PRNG DETERMINISTA ================= */
@@ -1194,8 +1538,8 @@ function makeShuffledCycle(items, rng) {
 }
 
 /**
- * Intercala de forma equilibrada Perú (3), Mundo (5) y Clásicas (8)
- * para que hasta 16 personas reciban 16 bolas de nieve distintas y equilibradas.
+ * Intercala de forma equilibrada Perú (7, incl. Arequipa), Mundo (5) y Clásicas (8)
+ * para que hasta 20 personas reciban 20 bolas de nieve distintas y equilibradas.
  */
 function buildBalancedSceneDeck(rng) {
   const peru = [];
@@ -1222,9 +1566,10 @@ function buildBalancedSceneDeck(rng) {
   shuffleInPlace(clasica);
 
   const pattern = [
-    "peru", "mundo", "clasica", "mundo", "peru", "clasica",
-    "mundo", "clasica", "peru", "mundo", "clasica", "mundo",
-    "clasica", "clasica", "clasica", "clasica"
+    "peru", "mundo", "clasica", "peru", "clasica",
+    "mundo", "peru", "clasica", "mundo", "peru",
+    "clasica", "peru", "mundo", "clasica", "peru",
+    "clasica", "mundo", "peru", "clasica", "clasica"
   ];
   const buckets = { peru, mundo, clasica };
   const deck = [];
