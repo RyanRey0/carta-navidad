@@ -563,32 +563,36 @@ function drawEnvelopeOpening(ctx, pal, layout, { activeConfig, presentation, env
 
   ctx.restore();
 
-  // Postage stamp (top-right)
-  const stW = 94 * s;
-  const stH = 108 * s;
-  const stX = envX + envW - stW - 32 * s;
-  const stY = envY + 30 * s;
-  ctx.save();
-  drawRoundedRect(ctx, stX, stY, stW, stH, 6 * s);
-  ctx.fillStyle = "hsl(38, 42%, 95%)";
-  ctx.fill();
-  ctx.setLineDash([5 * s, 4 * s]);
-  ctx.strokeStyle = "hsl(352, 52%, 38%)";
-  ctx.lineWidth = 2 * s;
-  ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.strokeStyle = "hsl(352, 46%, 36%)";
-  ctx.lineWidth = 1.3 * s;
-  ctx.strokeRect(stX + 9 * s, stY + 9 * s, stW - 18 * s, stH - 18 * s);
-  drawStar(ctx, stX + stW / 2, stY + 38 * s, 8 * s, "hsl(40, 62%, 52%)", 0.96);
-  ctx.fillStyle = "hsl(352, 52%, 34%)";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.font = `600 ${17 * s}px ${DISPLAY_FONT}`;
-  ctx.fillText("25 DIC", stX + stW / 2, stY + 72 * s);
-  ctx.font = `500 ${11 * s}px ${UI_FONT}`;
-  ctx.fillText("POSTAL", stX + stW / 2, stY + 90 * s);
-  ctx.restore();
+  // Postage stamp (top-right, fades out as the envelope opens like CSS .env-stamp)
+  const stampAlpha = tSec <= 0.65 ? envAlpha : envAlpha * Math.max(0, 1 - (tSec - 0.65) / 0.25);
+  if (stampAlpha > 0.01) {
+    const stW = 94 * s;
+    const stH = 108 * s;
+    const stX = envX + envW - stW - 32 * s;
+    const stY = envY + 30 * s;
+    ctx.save();
+    ctx.globalAlpha = stampAlpha;
+    drawRoundedRect(ctx, stX, stY, stW, stH, 6 * s);
+    ctx.fillStyle = "hsl(38, 42%, 95%)";
+    ctx.fill();
+    ctx.setLineDash([5 * s, 4 * s]);
+    ctx.strokeStyle = "hsl(352, 52%, 38%)";
+    ctx.lineWidth = 2 * s;
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = "hsl(352, 46%, 36%)";
+    ctx.lineWidth = 1.3 * s;
+    ctx.strokeRect(stX + 9 * s, stY + 9 * s, stW - 18 * s, stH - 18 * s);
+    drawStar(ctx, stX + stW / 2, stY + 38 * s, 8 * s, "hsl(40, 62%, 52%)", 0.96);
+    ctx.fillStyle = "hsl(352, 52%, 34%)";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.font = `600 ${17 * s}px ${DISPLAY_FONT}`;
+    ctx.fillText("25 DIC", stX + stW / 2, stY + 72 * s);
+    ctx.font = `500 ${11 * s}px ${UI_FONT}`;
+    ctx.fillText("POSTAL", stX + stW / 2, stY + 90 * s);
+    ctx.restore();
+  }
 
   // Recipient label ("PARA / Nombre") on bottom fold
   const recipientText = activeConfig.recipient || "Ti";
