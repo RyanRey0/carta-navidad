@@ -1100,7 +1100,20 @@ export function scopeSvgIds(svgString, suffix) {
 }
 
 /**
- * Analiza texto con líneas tipo "Nombre" o "Nombre | dedicatoria opcional".
+ * Valida y normaliza un correo electrónico en minúsculas sin espacios.
+ */
+export function sanitizeEmail(raw) {
+  if (!raw || typeof raw !== "string") return "";
+  const clean = raw.replace(/[\r\n\t\s]+/g, "").toLowerCase().slice(0, 120);
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean) ? clean : "";
+}
+
+/**
+ * Analiza texto con cualquiera de estos formatos:
+ * - Nombre
+ * - Nombre | dedicatoria opcional
+ * - Nombre | correo@ejemplo.com
+ * - Nombre | correo@ejemplo.com | dedicatoria opcional
  */
 export function parseTeamLines(rawText) {
   const lines = String(rawText || "").split(/\r?\n/);
@@ -1112,11 +1125,21 @@ export function parseTeamLines(rawText) {
     const parts = trimmed.split("|");
     const name = sanitizeText(parts[0] || "", 48);
     if (!name) continue;
-    const customNote = parts.length > 1 ? sanitizeText(parts.slice(1).join("|"), 280) : "";
-    const dedupeKey = `${normalizeNameKey(name)}|${customNote.toLowerCase()}`;
+    let email = "";
+    let customNote = "";
+    if (parts.length > 1) {
+      const maybeEmail = sanitizeEmail(parts[1] || "");
+      if (maybeEmail) {
+        email = maybeEmail;
+        customNote = parts.length > 2 ? sanitizeText(parts.slice(2).join("|"), 280) : "";
+      } else {
+        customNote = sanitizeText(parts.slice(1).join("|"), 280);
+      }
+    }
+    const dedupeKey = `${normalizeNameKey(name)}|${email}|${customNote.toLowerCase()}`;
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);
-    list.push({ name, customNote });
+    list.push({ name, email, customNote });
     if (list.length >= 120) break;
   }
   return list;
@@ -1200,12 +1223,14 @@ export function assignTeamRoster({
   sender = "",
   relation = "trabajo",
   seed = "nav2026",
-  teamTitle = "Nuestro Equipo"
+  teamTitle = "Nuestro Equipo",
+  googleClientId = ""
 }) {
   const safeRelation = MESSAGES[relation] ? relation : "trabajo";
   const safeSender = sanitizeText(sender, 48);
   const safeTitle = sanitizeText(teamTitle, 60) || "Nuestro Equipo";
   const safeSeed = sanitizeText(String(seed || "nav2026"), 24) || "nav2026";
+  const safeClientId = sanitizeText(String(googleClientId || ""), 120);
 
   const rng = mulberry32(hashString(`roster|${safeSeed}|${safeRelation}|${safeTitle}`));
   const nextTheme = makeShuffledCycle(THEMES.map((_, i) => i), rng);
@@ -1226,6 +1251,8 @@ export function assignTeamRoster({
   const assignedMembers = members
     .map((m) => ({
       name: sanitizeText(m.name || m.recipient || "", 48),
+      email: sanitizeEmail(m.email || ""),
+      emailHash: sanitizeText(String(m.emailHash || ""), 24),
       customNote: sanitizeText(m.customNote || m.note || "", 280),
       sceneIdx: Number.isInteger(m.sceneIdx) ? m.sceneIdx : -1,
       themeIdx: Number.isInteger(m.themeIdx) ? m.themeIdx : -1,
@@ -1237,6 +1264,8 @@ export function assignTeamRoster({
     .filter((m) => m.name.length > 0)
     .map((m) => ({
       name: m.name,
+      email: m.email,
+      emailHash: m.emailHash,
       customNote: m.customNote,
       sceneIdx: m.sceneIdx >= 0 && m.sceneIdx < GLOBE_SCENES.length ? m.sceneIdx : nextScene(),
       themeIdx: m.themeIdx >= 0 && m.themeIdx < THEMES.length ? m.themeIdx : nextTheme(),
@@ -1251,6 +1280,7 @@ export function assignTeamRoster({
     sender: safeSender,
     relation: safeRelation,
     seed: safeSeed,
+    googleClientId: safeClientId,
     members: assignedMembers
   };
 }
@@ -1406,4 +1436,60 @@ export function matchTeamMembers(members = [], rawQuery = "") {
     matches: ranked.map((r) => r.member)
   };
 }
+
+/**
+ * Calcula una huella corta (12 hex, 48 bits) del correo normalizado + seed
+ * usando SHA-256 (o doble FNV-1a si WebCrypto no está disponible en HTTP inseguro),
+ * para no exponer correos en texto plano dentro del enlace compartido.
+ */
+export async function hashEmail(email, seed = "nav2026") {
+  const clean = sanitizeEmail(email);
+  if (!clean) return "";
+  const input = `${String(seed || "nav2026")}|${clean}`;
+  if (globalThis.crypto && globalThis.crypto.subtle && typeof TextEncoder !== "undefined") {
+    try {
+      const data = new TextEncoder().encode(input);
+      const buf = await globalThis.crypto.subtle.digest("SHA-256", data);
+      const bytes = new Uint8Array(buf);
+      let hex = "";
+      for (let i = 0; i < 6; i++) {
+        hex += bytes[i].toString(16).padStart(2, "0");
+      }
+      return hex;
+    } catch (err) {}
+  }
+  const h1 = hashString(input).toString(16).padStart(8, "0");
+  const h2 = hashString(`fb|${input}`).toString(16).padStart(8, "0").slice(0, 4);
+  return `${h1}${h2}`;
+}
+
+/**
+ * Decodifica el payload UTF-8 del JWT devuelto por Google Identity Services (gsi/client).
+ */
+export function parseGoogleJwt(credential) {
+  if (!credential || typeof credential !== "string") return null;
+  const parts = credential.split(".");
+  if (parts.length < 2) return null;
+  try {
+    const b64 = parts[1].replace(/-/g, "+").replace(/_/g, "/");
+    const pad = b64.length % 4 === 0 ? "" : "=".repeat(4 - (b64.length % 4));
+    const binary = atob(b64 + pad);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    const jsonText = new TextDecoder("utf-8").decode(bytes);
+    const payload = JSON.parse(jsonText);
+    if (!payload || typeof payload !== "object") return null;
+    const email = sanitizeEmail(payload.email || "");
+    if (!email) return null;
+    return {
+      email,
+      emailVerified: Boolean(payload.email_verified),
+      name: sanitizeText(payload.name || payload.given_name || "", 48),
+      givenName: sanitizeText(payload.given_name || "", 32)
+    };
+  } catch (err) {
+    return null;
+  }
+}
+
 

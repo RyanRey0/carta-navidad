@@ -4,7 +4,7 @@
    - Enlace individual directo: #c=z.<deflate-raw-base64url>  (o #c=u.<raw>)
    ========================================================================== */
 
-import { GLOBE_SCENES, THEMES, GLOBE_BASES, SNOW_STYLES, GLOBE_PLATES, MESSAGES, sanitizeText } from "./catalog.js";
+import { GLOBE_SCENES, THEMES, GLOBE_BASES, SNOW_STYLES, GLOBE_PLATES, MESSAGES, sanitizeText, hashEmail } from "./catalog.js";
 
 function bytesToBase64Url(bytes) {
   let binary = "";
@@ -97,13 +97,13 @@ function clampIdx(val, max) {
 
 export async function encodeTeamHash(roster) {
   const members = Array.isArray(roster.members) ? roster.members : [];
-  const compact = {
-    v: 1,
-    t: sanitizeText(roster.teamTitle || "Nuestro Equipo", 60),
-    f: sanitizeText(roster.sender || "", 48),
-    r: MESSAGES[roster.relation] ? roster.relation : "trabajo",
-    s: sanitizeText(String(roster.seed || "nav2026"), 24),
-    m: members.map((m) => [
+  const seed = sanitizeText(String(roster.seed || "nav2026"), 24) || "nav2026";
+  const googleClientId = sanitizeText(String(roster.googleClientId || ""), 120);
+
+  const memberTuples = [];
+  for (let i = 0; i < members.length; i++) {
+    const m = members[i];
+    const row = [
       sanitizeText(m.name || "", 48),
       sanitizeText(m.customNote || "", 280),
       clampIdx(m.sceneIdx, GLOBE_SCENES.length),
@@ -112,8 +112,26 @@ export async function encodeTeamHash(roster) {
       clampIdx(m.snowIdx, SNOW_STYLES.length),
       clampIdx(m.plateIdx, GLOBE_PLATES.length),
       Number.isInteger(m.msgIdx) && m.msgIdx >= 0 ? m.msgIdx : 0
-    ])
+    ];
+    let eh = sanitizeText(String(m.emailHash || ""), 24);
+    if (!eh && m.email) {
+      eh = await hashEmail(m.email, seed);
+    }
+    if (eh) row.push(eh);
+    memberTuples.push(row);
+  }
+
+  const compact = {
+    v: 2,
+    t: sanitizeText(roster.teamTitle || "Nuestro Equipo", 60),
+    f: sanitizeText(roster.sender || "", 48),
+    r: MESSAGES[roster.relation] ? roster.relation : "trabajo",
+    s: seed,
+    m: memberTuples
   };
+  if (googleClientId) {
+    compact.gid = googleClientId;
+  }
   const payload = await encodeCompactObject(compact);
   return `#e=${payload}`;
 }
@@ -130,10 +148,13 @@ export async function decodeTeamHash(hashStr) {
     sender: sanitizeText(obj.f || "", 48),
     relation,
     seed: sanitizeText(String(obj.s || "nav2026"), 24) || "nav2026",
+    googleClientId: sanitizeText(typeof obj.gid === "string" ? obj.gid : "", 120),
     members: obj.m
       .filter((row) => Array.isArray(row) && typeof row[0] === "string" && row[0].trim().length > 0)
       .map((row) => ({
         name: sanitizeText(row[0], 48),
+        email: "",
+        emailHash: sanitizeText(typeof row[8] === "string" ? row[8] : "", 24),
         customNote: sanitizeText(row[1] || "", 280),
         sceneIdx: clampIdx(Number(row[2]), GLOBE_SCENES.length),
         themeIdx: clampIdx(Number(row[3]), THEMES.length),

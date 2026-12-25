@@ -16,6 +16,7 @@ import {
   assignTeamRoster,
   scopeSvgIds,
   sanitizeText,
+  sanitizeEmail,
   hashString,
   mulberry32
 } from "./catalog.js";
@@ -24,10 +25,10 @@ import { buildTeamUrl, buildCardUrl } from "./codec.js";
 const STORAGE_KEY = "carta_navidad_admin_v1";
 
 const SAMPLE_LIST = [
-  "Sofía Quispe | Gracias por tu energía y por liderar cada detalle este año.",
-  "Mateo Salazar | Un gusto enorme hacer equipo contigo en cada proyecto.",
-  "Valeria Torres | Gracias por sumar calma, ideas frescas y gran compañerismo.",
-  "Diego Paredes",
+  "Sofía Quispe | sofia.quispe@ejemplo.com | Gracias por tu energía y por liderar cada detalle este año.",
+  "Mateo Salazar | mateo.salazar@ejemplo.com | Un gusto enorme hacer equipo contigo en cada proyecto.",
+  "Valeria Torres | valeria.torres@ejemplo.com | Gracias por sumar calma, ideas frescas y gran compañerismo.",
+  "Diego Paredes | diego.paredes@ejemplo.com",
   "Camila Rojas",
   "Sebastián Vega"
 ].join("\n");
@@ -44,6 +45,7 @@ const statScenes = document.getElementById("stat-scenes");
 const statPeru = document.getElementById("stat-peru");
 const statMundo = document.getElementById("stat-mundo");
 const statClasica = document.getElementById("stat-clasica");
+const statEmails = document.getElementById("stat-emails");
 const exportJsonBtn = document.getElementById("export-json-btn");
 const importJsonBtn = document.getElementById("import-json-btn");
 const importJsonInput = document.getElementById("import-json-input");
@@ -51,6 +53,10 @@ const importJsonInput = document.getElementById("import-json-input");
 const teamTitleInput = document.getElementById("admin-team-title");
 const senderInput = document.getElementById("admin-sender");
 const relationSelect = document.getElementById("admin-relation");
+const googleClientIdInput = document.getElementById("admin-google-client-id");
+const googleAuthStatus = document.getElementById("google-auth-status");
+const googleOriginCode = document.getElementById("google-origin-code");
+const copyOriginBtn = document.getElementById("copy-origin-btn");
 const bulkTextarea = document.getElementById("bulk-textarea");
 const applyBulkBtn = document.getElementById("apply-bulk-btn");
 const loadSampleBtn = document.getElementById("load-sample-btn");
@@ -77,6 +83,7 @@ function createDefaultState() {
     sender: "",
     relation: "trabajo",
     seed: `nav${new Date().getFullYear()}`,
+    googleClientId: "",
     members: []
   });
 }
@@ -94,6 +101,7 @@ function loadState() {
       sender: parsed.sender || "",
       relation: parsed.relation || "trabajo",
       seed: parsed.seed || `nav${new Date().getFullYear()}`,
+      googleClientId: parsed.googleClientId || "",
       members: parsed.members
     });
   } catch (err) {
@@ -163,15 +171,28 @@ async function copyText(text, successMsg) {
   }
 }
 
+function updateGoogleAuthStatusUi() {
+  const hasId = Boolean(sanitizeText(state.googleClientId || "", 120));
+  if (hasId) {
+    googleAuthStatus.textContent = "Activo en enlace";
+    googleAuthStatus.classList.add("is-active");
+  } else {
+    googleAuthStatus.textContent = "Opcional";
+    googleAuthStatus.classList.remove("is-active");
+  }
+}
+
 /* ================= ACTUALIZACIÓN EN VIVO DEL ENLACE ================= */
 async function refreshShareLinkAndStats() {
   persistState();
+  updateGoogleAuthStatusUi();
   const seq = ++shareUpdateSeq;
 
   const uniqueScenes = new Set();
   let peruCount = 0;
   let mundoCount = 0;
   let clasicaCount = 0;
+  let emailCount = 0;
 
   state.members.forEach((m) => {
     uniqueScenes.add(m.sceneIdx);
@@ -179,12 +200,14 @@ async function refreshShareLinkAndStats() {
     if (cat === "peru") peruCount += 1;
     else if (cat === "mundo") mundoCount += 1;
     else clasicaCount += 1;
+    if (sanitizeEmail(m.email || "")) emailCount += 1;
   });
 
   statScenes.textContent = String(uniqueScenes.size);
   statPeru.textContent = String(peruCount);
   statMundo.textContent = String(mundoCount);
   statClasica.textContent = String(clasicaCount);
+  if (statEmails) statEmails.textContent = `${emailCount} / ${state.members.length}`;
 
   if (state.members.length === 0) {
     teamShareUrlInput.value = "";
@@ -241,13 +264,17 @@ function renderRoster() {
         </div>
         <div class="member-controls">
           <div class="field">
-            <label for="m-note-${idx}">Dedicatoria opcional</label>
-            <input id="m-note-${idx}" type="text" maxlength="280" placeholder="O deja vacío para mensaje automático" value="${escapeAttr(member.customNote || "")}">
+            <label for="m-email-${idx}">Correo Google (opcional)</label>
+            <input id="m-email-${idx}" type="email" maxlength="120" placeholder="persona@gmail.com" value="${escapeAttr(member.email || "")}">
           </div>
           <div class="field">
             <label for="m-theme-${idx}">Tema de color</label>
             <select id="m-theme-${idx}">${buildThemeOptionsHtml(member.themeIdx)}</select>
           </div>
+        </div>
+        <div class="field">
+          <label for="m-note-${idx}">Dedicatoria opcional</label>
+          <input id="m-note-${idx}" type="text" maxlength="280" placeholder="O deja vacío para mensaje automático" value="${escapeAttr(member.customNote || "")}">
         </div>
         <div class="member-actions">
           <button type="button" class="btn btn-quiet btn-sm" data-action="reroll" title="Cambiar bola y estilo al azar">🎲 Cambiar</button>
@@ -259,6 +286,7 @@ function renderRoster() {
     `;
 
     const nameEl = card.querySelector(`#m-name-${idx}`);
+    const emailEl = card.querySelector(`#m-email-${idx}`);
     const sceneEl = card.querySelector(`#m-scene-${idx}`);
     const noteEl = card.querySelector(`#m-note-${idx}`);
     const themeEl = card.querySelector(`#m-theme-${idx}`);
@@ -267,6 +295,12 @@ function renderRoster() {
 
     nameEl.addEventListener("input", () => {
       state.members[idx].name = sanitizeText(nameEl.value, 48);
+      refreshShareLinkAndStats();
+    });
+
+    emailEl.addEventListener("input", () => {
+      state.members[idx].email = sanitizeEmail(emailEl.value);
+      state.members[idx].emailHash = "";
       refreshShareLinkAndStats();
     });
 
@@ -415,6 +449,13 @@ function updateApplyButtonLabel() {
     : "Aplicar lista";
 }
 
+function formatBulkLine(m) {
+  const parts = [m.name];
+  if (m.email) parts.push(m.email);
+  if (m.customNote) parts.push(m.customNote);
+  return parts.join(" | ");
+}
+
 function applyBulkLines({ silentIfEmpty = false } = {}) {
   const parsed = parseTeamLines(bulkTextarea.value);
   if (parsed.length === 0) {
@@ -429,6 +470,7 @@ function applyBulkLines({ silentIfEmpty = false } = {}) {
     sender: sanitizeText(senderInput.value, 48),
     relation: relationSelect.value,
     seed: `n${Date.now().toString(36).slice(-5)}`,
+    googleClientId: sanitizeText(googleClientIdInput.value || "", 120),
     members: parsed
   });
   renderRoster();
@@ -442,11 +484,13 @@ function init() {
   teamTitleInput.value = state.teamTitle;
   senderInput.value = state.sender;
   relationSelect.value = state.relation;
+  googleClientIdInput.value = state.googleClientId || "";
+  if (googleOriginCode && window.location && window.location.origin) {
+    googleOriginCode.textContent = window.location.origin;
+  }
 
   if (state.members.length > 0 && !bulkTextarea.value.trim()) {
-    bulkTextarea.value = state.members
-      .map((m) => (m.customNote ? `${m.name} | ${m.customNote}` : m.name))
-      .join("\n");
+    bulkTextarea.value = state.members.map(formatBulkLine).join("\n");
   }
   updateApplyButtonLabel();
 
@@ -476,6 +520,16 @@ function init() {
     refreshShareLinkAndStats();
   });
 
+  googleClientIdInput.addEventListener("input", () => {
+    state.googleClientId = sanitizeText(googleClientIdInput.value, 120);
+    refreshShareLinkAndStats();
+  });
+
+  copyOriginBtn.addEventListener("click", () => {
+    const origin = googleOriginCode ? googleOriginCode.textContent : window.location.origin;
+    copyText(origin, "Origen autorizado copiado.");
+  });
+
   bulkTextarea.addEventListener("input", updateApplyButtonLabel);
 
   loadSampleBtn.addEventListener("click", () => {
@@ -502,7 +556,12 @@ function init() {
       sender: state.sender,
       relation: state.relation,
       seed: `r${Math.floor(Math.random() * 99999)}`,
-      members: state.members.map((m) => ({ name: m.name, customNote: m.customNote }))
+      googleClientId: state.googleClientId,
+      members: state.members.map((m) => ({
+        name: m.name,
+        email: m.email || "",
+        customNote: m.customNote || ""
+      }))
     });
     renderRoster();
     showToast("Bolas de nieve y temas mezclados sin repetición.");
@@ -517,6 +576,8 @@ function init() {
     const idx = state.members.length;
     state.members.push({
       name: `Invitado ${idx + 1}`,
+      email: "",
+      emailHash: "",
       customNote: "",
       sceneIdx: freeScene,
       themeIdx: idx % THEMES.length,
@@ -590,6 +651,9 @@ function init() {
       teamTitleInput.value = state.teamTitle;
       senderInput.value = state.sender;
       relationSelect.value = state.relation;
+      googleClientIdInput.value = state.googleClientId || "";
+      bulkTextarea.value = state.members.map(formatBulkLine).join("\n");
+      updateApplyButtonLabel();
       renderRoster();
       showToast(`Respaldo importado (${state.members.length} personas).`);
     } catch (err) {

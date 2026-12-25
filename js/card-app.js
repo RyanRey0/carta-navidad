@@ -13,6 +13,8 @@ import {
   sanitizeText,
   normalizeNameKey,
   matchTeamMembers,
+  hashEmail,
+  parseGoogleJwt,
   slugify,
   getSeasonalRibbon,
   resolveCardPresentation,
@@ -29,6 +31,10 @@ const teamGateStage = document.getElementById("team-gate-stage");
 const gateKicker = document.getElementById("gate-kicker");
 const gateTitle = document.getElementById("gate-title");
 const gateSubtitle = document.getElementById("gate-subtitle");
+const gateGoogleSection = document.getElementById("gate-google-section");
+const gateWebviewWarn = document.getElementById("gate-webview-warn");
+const googleSignInBtnWrap = document.getElementById("google-signin-btn-wrap");
+const gateGoogleStatus = document.getElementById("gate-google-status");
 const gateForm = document.getElementById("gate-form");
 const gateNameInput = document.getElementById("gate-name-input");
 const gateRosterWrap = document.getElementById("gate-roster-wrap");
@@ -1332,18 +1338,132 @@ function wireEvents() {
   });
 }
 
+/* ================= GOOGLE IDENTITY SERVICES (OPCIONAL) ================= */
+let gsiScriptPromise = null;
+let lastInitializedGid = "";
+
+function isInAppWebView() {
+  return /WhatsApp|FBAN|FBAV|Instagram|Line\/|Twitter|MicroMessenger/i.test(navigator.userAgent || "");
+}
+
+function loadGoogleIdentityScript() {
+  if (window.google && window.google.accounts && window.google.accounts.id) {
+    return Promise.resolve(true);
+  }
+  if (gsiScriptPromise) return gsiScriptPromise;
+  gsiScriptPromise = new Promise((resolve) => {
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client?hl=es";
+    script.async = true;
+    script.defer = true;
+    script.onload = () => resolve(Boolean(window.google && window.google.accounts && window.google.accounts.id));
+    script.onerror = () => resolve(false);
+    document.head.appendChild(script);
+  });
+  return gsiScriptPromise;
+}
+
+async function handleGoogleCredential(response) {
+  if (!currentTeam || !response || !response.credential) return;
+  const profile = parseGoogleJwt(response.credential);
+  if (!profile) {
+    gateGoogleStatus.textContent = "No pudimos leer tu cuenta de Google. Elige tu nombre en la lista de abajo.";
+    gateGoogleStatus.hidden = false;
+    return;
+  }
+
+  // 1. Coincidencia exacta por huella SHA-256 de correo verificado
+  const userHash = await hashEmail(profile.email, currentTeam.seed);
+  const byEmail = currentTeam.members.find((m) => m.emailHash && m.emailHash === userHash);
+  if (byEmail) {
+    openTeamMember(byEmail, false);
+    return;
+  }
+
+  // 2. Respaldo automático por nombre de perfil de Google
+  if (profile.name) {
+    const byName = matchTeamMembers(currentTeam.members, profile.name);
+    if (byName.exact) {
+      openTeamMember(byName.exact, false);
+      return;
+    }
+    if (byName.matches.length === 1) {
+      openTeamMember(byName.matches[0], false);
+      return;
+    }
+  }
+
+  // 3. Usuario no listado: mensaje cálido + prellenar buscador para 1 toque
+  const displayName = profile.givenName || profile.name || "amigo";
+  gateGoogleStatus.textContent = `Hola ${displayName} (${profile.email}): no encontramos tu correo en la lista. Elige tu nombre abajo o abre una carta especial.`;
+  gateGoogleStatus.hidden = false;
+  if (profile.name) {
+    gateNameInput.value = profile.name;
+    renderGateRoster(profile.name);
+  }
+}
+
+async function setupGoogleSignIn(clientId) {
+  const cleanId = sanitizeText(String(clientId || ""), 120);
+  if (!cleanId) {
+    gateGoogleSection.hidden = true;
+    gateWebviewWarn.hidden = true;
+    gateGoogleStatus.hidden = true;
+    return;
+  }
+
+  gateGoogleSection.hidden = false;
+  gateWebviewWarn.hidden = !isInAppWebView();
+  gateGoogleStatus.hidden = true;
+
+  const loaded = await loadGoogleIdentityScript();
+  if (!loaded || !window.google || !window.google.accounts || !window.google.accounts.id) {
+    gateGoogleStatus.textContent = "No se pudo cargar Google Sign-In aquí. Elige tu nombre en la lista de abajo.";
+    gateGoogleStatus.hidden = false;
+    return;
+  }
+
+  try {
+    if (lastInitializedGid !== cleanId) {
+      window.google.accounts.id.initialize({
+        client_id: cleanId,
+        callback: handleGoogleCredential,
+        auto_select: false,
+        cancel_on_tap_outside: true
+      });
+      lastInitializedGid = cleanId;
+    }
+    googleSignInBtnWrap.innerHTML = "";
+    window.google.accounts.id.renderButton(googleSignInBtnWrap, {
+      theme: "outline",
+      size: "large",
+      shape: "pill",
+      text: "continue_with",
+      locale: "es",
+      width: 280
+    });
+  } catch (err) {
+    gateGoogleStatus.textContent = "Revisa la configuración del botón de Google o elige tu nombre abajo.";
+    gateGoogleStatus.hidden = false;
+  }
+}
+
 /* ================= INICIALIZACIÓN ================= */
 async function initApp() {
   const parsed = await parseLocationHash(window.location.hash);
   mode = parsed.mode;
   savedTeamBanner.hidden = true;
   gateErrorBox.hidden = true;
+  gateGoogleSection.hidden = true;
+  gateGoogleStatus.hidden = true;
+  gateWebviewWarn.hidden = true;
   gateForm.hidden = false;
 
   if (mode === "team_error" || mode === "card_error") {
     currentTeam = null;
     adminLinkPill.hidden = true;
     document.body.classList.remove("has-admin-pill");
+    document.title = "Feliz Navidad";
     gateKicker.textContent = "Enlace incompleto";
     gateTitle.textContent = "No pudimos abrir esta carta";
     gateSubtitle.textContent = "Parece que el enlace se cortó al copiarlo o pegarlo.";
@@ -1367,9 +1487,13 @@ async function initApp() {
     const year = new Date().getFullYear();
     gateKicker.textContent = `${currentTeam.teamTitle} · Navidad ${year}`;
     gateTitle.textContent = "Encuentra tu carta";
-    gateSubtitle.textContent = currentTeam.sender
-      ? `${currentTeam.sender} preparó una carta y una bola de nieve única para cada integrante. Elige tu nombre o búscalo.`
-      : "Elige tu nombre en la lista o búscalo para abrir la carta y la bola de nieve asignadas para ti.";
+    gateSubtitle.textContent = currentTeam.googleClientId
+      ? (currentTeam.sender
+        ? `${currentTeam.sender} preparó una carta única para cada integrante. Usa Google o elige tu nombre.`
+        : "Inicia sesión con Google o elige tu nombre en la lista para abrir tu carta.")
+      : (currentTeam.sender
+        ? `${currentTeam.sender} preparó una carta y una bola de nieve única para cada integrante. Elige tu nombre o búscalo.`
+        : "Elige tu nombre en la lista o búscalo para abrir la carta y la bola de nieve asignadas para ti.");
     gateMeta.textContent = `${currentTeam.members.length} ${currentTeam.members.length === 1 ? "carta preparada" : "cartas preparadas"} · un solo enlace`;
 
     applyCardConfig(
@@ -1391,6 +1515,9 @@ async function initApp() {
     gateNameInput.value = "";
     renderGateRoster("");
     showStage("gate");
+    if (currentTeam.googleClientId) {
+      setupGoogleSignIn(currentTeam.googleClientId);
+    }
     return;
   }
 

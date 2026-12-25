@@ -514,6 +514,159 @@ body.has-admin-pill .app-shell {
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.24);
 }
 
+.gate-google-section {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-top: 2px;
+}
+
+.gate-webview-warn {
+  width: 100%;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  background: hsla(38, 72%, 86%, 0.92);
+  border: 1px solid hsla(34, 62%, 44%, 0.45);
+  color: hsl(26, 42%, 18%);
+  font-size: 0.8rem;
+  line-height: 1.44;
+  text-align: left;
+}
+
+.gate-google-btn-wrap {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.gate-google-status {
+  margin: 0;
+  padding: 8px 12px;
+  width: 100%;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid hsla(42, 44%, 56%, 0.34);
+  font-size: 0.81rem;
+  line-height: 1.42;
+  color: var(--ink);
+}
+
+.gate-divider {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin: 2px 0;
+}
+
+.gate-divider::before,
+.gate-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: hsla(42, 40%, 56%, 0.36);
+}
+
+.google-setup-details {
+  border: 1px solid hsla(42, 44%, 64%, 0.28);
+  border-radius: var(--radius-md);
+  background: hsla(214, 38%, 8%, 0.56);
+  overflow: hidden;
+}
+
+.google-setup-summary {
+  padding: 11px 13px;
+  cursor: pointer;
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: hsl(38, 40%, 94%);
+}
+
+.google-setup-summary::-webkit-details-marker {
+  display: none;
+}
+
+.google-status-pill {
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: hsla(38, 24%, 76%, 0.16);
+  color: var(--ui-muted);
+  white-space: nowrap;
+}
+
+.google-status-pill.is-active {
+  background: hsla(148, 52%, 44%, 0.24);
+  color: hsl(146, 66%, 76%);
+}
+
+.google-setup-body {
+  padding: 0 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.google-setup-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--ui-muted);
+}
+
+.google-setup-steps ol {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.google-setup-steps a {
+  color: var(--accent);
+}
+
+.google-origin-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 7px 10px;
+  border-radius: var(--radius-sm);
+  background: hsla(214, 42%, 6%, 0.8);
+  border: 1px solid hsla(42, 34%, 64%, 0.24);
+}
+
+.google-origin-row code {
+  font-size: 0.76rem;
+  color: hsl(42, 76%, 80%);
+  word-break: break-all;
+}
+
+.google-setup-note {
+  margin: 0;
+  font-size: 0.74rem;
+  opacity: 0.86;
+}
+
 .gate-meta {
   margin: 4px 0 0;
   font-size: 0.78rem;

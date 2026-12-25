@@ -26,6 +26,15 @@
           <h1 id="gate-title" class="gate-title">Encuentra tu carta</h1>
           <p id="gate-subtitle" class="gate-subtitle">Elige tu nombre en la lista o búscalo para abrir la carta y la bola de nieve asignadas para ti.</p>
 
+          <div id="gate-google-section" class="gate-google-section" hidden>
+            <div id="gate-webview-warn" class="gate-webview-warn" hidden>
+              <strong>¿Abierto desde WhatsApp?</strong> Google suele bloquear el inicio de sesión dentro de apps de chat. Toca el menú (<strong>⋮</strong> o <strong>⋯</strong>) y elige <strong>“Abrir en Chrome / Safari”</strong>, o selecciona tu nombre en la lista de abajo.
+            </div>
+            <div id="google-signin-btn-wrap" class="gate-google-btn-wrap"></div>
+            <p id="gate-google-status" class="gate-google-status" hidden></p>
+            <div class="gate-divider"><span>o elige tu nombre de la lista</span></div>
+          </div>
+
           <form id="gate-form" class="gate-form" novalidate>
             <input id="gate-name-input" class="gate-input" type="search" placeholder="Busca o escribe tu nombre..." autocomplete="off" maxlength="48" aria-label="Busca o escribe tu nombre">
             <button id="gate-submit-btn" class="btn btn-primary" type="submit" style="width: 100%; padding: 12px 18px;">

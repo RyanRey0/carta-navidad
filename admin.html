@@ -47,6 +47,7 @@
         <span>Perú: <strong id="stat-peru">0</strong></span>
         <span>Mundo: <strong id="stat-mundo">0</strong></span>
         <span>Clásicas: <strong id="stat-clasica">0</strong></span>
+        <span>Correos Google: <strong id="stat-emails">0 / 0</strong></span>
         <span style="margin-left: auto;">
           <button id="export-json-btn" class="btn btn-quiet btn-sm" type="button">Exportar respaldo JSON</button>
           <button id="import-json-btn" class="btn btn-quiet btn-sm" type="button">Importar JSON</button>
@@ -82,14 +83,43 @@
           </div>
         </div>
 
+        <details id="google-auth-details" class="google-setup-details">
+          <summary class="google-setup-summary">
+            <span>Identificación con “Continuar con Google”</span>
+            <span id="google-auth-status" class="google-status-pill">Opcional</span>
+          </summary>
+          <div class="google-setup-body">
+            <p class="admin-panel-desc">
+              Con un <strong>Client ID de Google</strong>, cada persona toca “Continuar con Google” y la carta reconoce automáticamente su correo (guardado como huella cifrada, nunca en texto plano dentro del enlace).
+            </p>
+            <div class="field">
+              <label for="admin-google-client-id">Google OAuth Client ID</label>
+              <input id="admin-google-client-id" type="text" maxlength="120" placeholder="1234567890-xxxx.apps.googleusercontent.com" autocomplete="off">
+            </div>
+            <div class="google-setup-steps">
+              <ol>
+                <li>Abre <a href="https://console.cloud.google.com/apis/credentials" target="_blank" rel="noopener">Google Cloud → Credenciales ↗</a></li>
+                <li>Crea un <strong>ID de cliente OAuth (Aplicación web)</strong> y agrega este origen autorizado:</li>
+              </ol>
+              <div class="google-origin-row">
+                <code id="google-origin-code">https://ryanrey0.github.io</code>
+                <button id="copy-origin-btn" class="btn btn-quiet btn-sm" type="button">Copiar origen</button>
+              </div>
+              <p class="google-setup-note">
+                Si alguien abre el enlace dentro del navegador interno de WhatsApp, verá una guía rápida para abrirlo en Chrome/Safari o elegir su nombre en la lista.
+              </p>
+            </div>
+          </div>
+        </details>
+
         <hr style="border: 0; border-top: 1px solid hsla(42, 42%, 64%, 0.18); margin: 4px 0;">
 
         <h2 class="admin-panel-title">2. Pega la lista de nombres</h2>
-        <p class="admin-panel-desc">Un nombre por línea. Si quieres una dedicatoria personal, sepárala con <code>|</code> (ej. <code>Sofía Quispe | Gracias por liderar el proyecto</code>).</p>
+        <p class="admin-panel-desc">Formatos válidos por línea: <code>Nombre</code>, <code>Nombre | correo@gmail.com</code>, <code>Nombre | dedicatoria</code> o <code>Nombre | correo@gmail.com | dedicatoria</code>.</p>
 
         <div class="field">
           <label for="bulk-textarea">Lista del equipo</label>
-          <textarea id="bulk-textarea" placeholder="Sofía Quispe | Gracias por liderar el proyecto&#10;Mateo Salazar&#10;Valeria Torres&#10;Diego Paredes&#10;Camila Rojas&#10;Sebastián Vega"></textarea>
+          <textarea id="bulk-textarea" placeholder="Sofía Quispe | sofia.quispe@gmail.com | Gracias por liderar el proyecto&#10;Mateo Salazar | mateo.salazar@gmail.com&#10;Valeria Torres&#10;Diego Paredes"></textarea>
         </div>
 
         <div class="btn-row">
