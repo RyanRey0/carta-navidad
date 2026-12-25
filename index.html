@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Carta digital interactiva de Navidad con sobre lacrado, 16 bolas de nieve (Perú y el mundo), saludo con escarcha y descarga vertical 9:16 en imagen PNG y video de 5 segundos.">
+  <meta name="theme-color" content="#101d28">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101d28'/%3E%3Cpath d='M16 4l2.7 8.4L27 15l-8.3 2.6L16 26l-2.7-8.4L5 15l8.3-2.6L16 4z' fill='%23e2c16b'/%3E%3C/svg%3E">
+  <title>Feliz Navidad</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <main class="app-shell">
+    <!-- STAGE 0: TEAM UNLOCK GATE (#e=...) -->
+    <section id="team-gate-stage" class="stage gate-stage" hidden aria-label="Desbloquear carta del equipo">
+      <div class="gate-card">
+        <div class="gate-inner">
+          <div class="gate-crest" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M16 3l2.6 8.2L27 14l-8.4 2.8L16 25l-2.6-8.2L5 14l8.4-2.8L16 3z" fill="currentColor"/>
+            </svg>
+          </div>
+          <p id="gate-kicker" class="gate-kicker">Navidad en equipo</p>
+          <h1 id="gate-title" class="gate-title">Hay una carta para ti</h1>
+          <p id="gate-subtitle" class="gate-subtitle">Escribe tu nombre para desbloquear tu sobre lacrado y tu bola de nieve asignada.</p>
+
+          <form id="gate-form" class="gate-form" novalidate>
+            <input id="gate-name-input" class="gate-input" type="text" placeholder="Ej. Sofía Quispe" autocomplete="given-name" maxlength="48" aria-label="Tu nombre">
+            <button id="gate-submit-btn" class="btn btn-primary" type="submit" style="width: 100%; padding: 13px 18px;">
+              Abrir mi carta
+            </button>
+          </form>
+
+          <div id="gate-matches" class="gate-matches" hidden>
+            <p class="gate-matches-label">Encontramos varios nombres parecidos. Elige el tuyo:</p>
+            <div id="gate-match-list" class="gate-match-list"></div>
+          </div>
+
+          <p id="gate-meta" class="gate-meta"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGE 1: ENVELOPE -->
+    <section id="envelope-stage" class="stage envelope-stage" hidden aria-label="Sobre de Navidad">
+      <p id="envelope-kicker" class="stage-kicker">Correspondencia de Navidad</p>
+
+      <div id="fallback-banner" class="fallback-banner" hidden>
+        <span id="fallback-banner-text">Creamos una postal especial con tu nombre.</span>
+        <button id="switch-person-btn" class="text-link-btn" type="button">Cambiar persona</button>
+      </div>
+
+      <div class="envelope-scene">
+        <div id="envelope" class="envelope">
+          <div class="env-back"></div>
+
+          <div class="env-letter-peek" aria-hidden="true">
+            <p id="env-peek-text" class="env-letter-peek-line">¡Hola, Feliz Navidad!</p>
+            <div class="env-letter-peek-rule"></div>
+          </div>
+
+          <div class="env-front-pocket" aria-hidden="true">
+            <div class="env-side-left"></div>
+            <div class="env-side-right"></div>
+            <div class="env-bottom"></div>
+          </div>
+
+          <div class="env-border-frame" aria-hidden="true"></div>
+
+          <svg class="env-stamp" viewBox="0 0 56 64" fill="none" aria-hidden="true">
+            <rect x="2" y="2" width="52" height="60" rx="3" fill="hsl(38, 42%, 95%)" stroke="hsl(352, 52%, 38%)" stroke-width="1.2" stroke-dasharray="3 2"/>
+            <rect x="7" y="7" width="42" height="50" rx="1.5" fill="none" stroke="hsl(352, 46%, 36%)" stroke-width="0.9"/>
+            <path d="M28 15l2.2 6.8 7 .1-5.6 4.1 2.1 6.8L28 28.6l-5.7 4.2 2.1-6.8-5.6-4.1 7-.1L28 15z" fill="hsl(40, 62%, 52%)"/>
+            <text x="28" y="45" text-anchor="middle" font-family="Georgia, serif" font-size="9.5" font-weight="600" fill="hsl(352, 52%, 34%)">25 DIC</text>
+            <text x="28" y="53" text-anchor="middle" font-family="sans-serif" font-size="5" letter-spacing="1.2" fill="hsl(206, 20%, 38%)">POSTAL</text>
+          </svg>
+
+          <div class="env-addressee">
+            <span class="env-addressee-label">Para</span>
+            <span id="env-recipient-label" class="env-addressee-name">Ti</span>
+          </div>
+
+          <div class="env-flap" aria-hidden="true">
+            <div class="env-flap-shape"></div>
+            <svg class="env-flap-trim" viewBox="0 0 380 256" preserveAspectRatio="none">
+              <polyline points="8,4 190,141 372,4" fill="none" stroke="hsla(42, 56%, 58%, 0.5)" stroke-width="1.2"/>
+            </svg>
+          </div>
+
+          <button id="wax-seal-btn" class="wax-seal-btn" type="button" aria-label="Romper el sello y abrir la carta">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M16 3l2.6 8.2L27 14l-8.4 2.8L16 25l-2.6-8.2L5 14l8.4-2.8L16 3z" fill="currentColor"/>
+              <circle cx="16" cy="14" r="2" fill="hsla(38, 90%, 96%, 0.65)"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p class="envelope-hint">Toca el sello para abrir tu carta</p>
+      <button id="env-change-person-btn" class="text-link-btn" type="button" hidden>¿No eres tú? Cambiar nombre</button>
+    </section>
+
+    <!-- STAGE 2: INTERACTIVE CARD -->
+    <section id="card-stage" class="stage card-stage" hidden aria-label="Tarjeta navideña interactiva">
+      <div class="card-topbar">
+        <p id="seasonal-ribbon" class="ribbon-text">Feliz Navidad</p>
+        <button id="star-crest" class="star-crest" type="button" aria-label="Estrella polar navideña">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M12 2.5l2 6.5 6.5 2-6.5 2-2 6.5-2-6.5-6.5-2 6.5-2 2-6.5z" fill="currentColor"/>
+          </svg>
+        </button>
+      </div>
+
+      <article id="stationery-card" class="stationery-card">
+        <div class="card-content">
+          <div id="snow-globe-wrap" class="snow-globe-wrap">
+            <div id="globe-dome" class="globe-dome" role="button" tabindex="0" aria-label="Bola de nieve interactiva. Toca o agita el teléfono para crear un deseo.">
+              <div id="globe-scene" class="globe-scene-svg" aria-hidden="true"></div>
+              <canvas id="globe-canvas"></canvas>
+              <div class="globe-glass-sheen" aria-hidden="true"></div>
+            </div>
+            <div class="globe-collar" aria-hidden="true"></div>
+            <div class="globe-base" aria-hidden="true">
+              <span id="globe-plate" class="globe-plate">Navidad 2026</span>
+            </div>
+            <p id="globe-scene-badge" class="globe-scene-badge">Machu Picchu · Cusco, Perú</p>
+            <div class="globe-wish-wrap">
+              <p id="globe-wish" class="globe-wish">Toca o agita la bola de nieve para revelar un deseo.</p>
+              <button id="motion-perm-btn" class="motion-chip" type="button" hidden>Activar agitado</button>
+            </div>
+          </div>
+
+          <div id="frost-wrap" class="frost-wrap">
+            <h1 id="greeting-heading" class="greeting-heading">¡Hola, Feliz Navidad!</h1>
+            <div class="ornament-divider" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none">
+                <path d="M8 1l1.7 5.3L15 8l-5.3 1.7L8 15l-1.7-5.3L1 8l5.3-1.7L8 1z" fill="currentColor"/>
+              </svg>
+            </div>
+            <canvas id="frost-canvas" aria-label="Capa de escarcha. Desliza para revelar el saludo navideño."></canvas>
+          </div>
+
+          <div id="card-message-wrap" class="card-message-wrap" aria-live="polite">
+            <div class="card-message-inner">
+              <p id="card-message" class="card-message"></p>
+              <blockquote id="custom-note" class="custom-note" hidden></blockquote>
+              <div id="signature-block" class="signature-block" hidden>
+                <span class="signature-prefix">Con cariño,</span>
+                <span id="signature-name" class="signature-name"></span>
+              </div>
+            </div>
+          </div>
+
+          <p id="story-card-mark" class="story-card-mark" hidden>✦ Navidad 2026 ✦</p>
+        </div>
+      </article>
+
+      <div class="card-actions">
+        <button id="share-story-btn" class="btn btn-primary" type="button" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/>
+            <polyline points="16 6 12 2 8 6"/>
+            <line x1="12" y1="2" x2="12" y2="15"/>
+          </svg>
+          <span>Compartir o descargar (9:16)</span>
+        </button>
+
+        <button id="shake-btn" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
+          </svg>
+          <span id="shake-btn-label">Agitar bola de nieve</span>
+        </button>
+
+        <button id="melt-btn" class="btn btn-ghost" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v18M3 12h18M5.6 5.6l12.8 12.8M18.4 5.6L5.6 18.4"/>
+          </svg>
+          <span>Quitar escarcha</span>
+        </button>
+
+        <button id="replay-btn" class="btn btn-quiet" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="18" height="14" rx="2"/>
+            <polyline points="3 7 12 13 21 7"/>
+          </svg>
+          <span>Cerrar sobre</span>
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <a id="admin-link-pill" class="admin-link-pill" href="./admin.html" hidden>
+    <span class="admin-link-pill-icon" aria-hidden="true">✦</span>
+    <span>Crear enlace para mi equipo →</span>
+  </a>
+
+  <!-- SHARE / DOWNLOAD MODAL (PNG 1080×1920 + VIDEO 5s 720×1280) -->
+  <div id="story-modal" class="modal-backdrop" hidden role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div>
+          <h2 id="story-modal-title" class="modal-title">Tu postal 9:16 lista</h2>
+          <p class="modal-subtitle">Vertical para Estados, Historias, TikTok y Reels</p>
+        </div>
+        <button id="story-close-btn" class="modal-close" type="button" aria-label="Cerrar vista previa">&times;</button>
+      </div>
+
+      <div class="modal-tabs" role="tablist" aria-label="Formato de descarga">
+        <button id="tab-story-img" class="modal-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="panel-story-img">Imagen 9:16 (PNG)</button>
+        <button id="tab-story-video" class="modal-tab" type="button" role="tab" aria-selected="false" aria-controls="panel-story-video">Video 5 s (9:16)</button>
+      </div>
+
+      <!-- TAB 1: IMAGE -->
+      <div id="panel-story-img" role="tabpanel" aria-labelledby="tab-story-img">
+        <div class="story-preview-frame">
+          <div id="story-img-loading" class="story-preview-loading">Generando imagen vertical 9:16…</div>
+          <img id="story-preview-img" class="story-preview-img" alt="Vista previa de tu carta navideña en formato vertical 9:16" hidden>
+          <p class="story-meta-hint">PNG nítido en 1080 × 1920 px</p>
+        </div>
+        <div class="modal-actions">
+          <button id="story-img-share-btn" class="btn btn-primary" type="button" hidden style="width: 100%; padding: 12px 18px;">
+            Compartir imagen en redes
+          </button>
+          <button id="story-img-download-btn" class="btn btn-primary" type="button" style="width: 100%; padding: 12px 18px;">
+            Descargar imagen PNG (9:16)
+          </button>
+        </div>
+      </div>
+
+      <!-- TAB 2: 5s ANIMATED VIDEO -->
+      <div id="panel-story-video" role="tabpanel" aria-labelledby="tab-story-video" hidden>
+        <div class="story-preview-frame">
+          <div id="story-video-idle" class="story-preview-loading">
+            <span>Incluye nieve cayendo, sacudida de la bola de nieve y aparición del saludo.</span>
+            <button id="story-video-generate-btn" class="btn btn-primary btn-sm" type="button">
+              Generar video 5 s (9:16)
+            </button>
+          </div>
+          <div id="story-video-progress-box" class="story-preview-loading" hidden>
+            <span id="story-video-progress-label">Grabando animación… 0%</span>
+            <div class="video-progress-track">
+              <div id="story-video-progress-fill" class="video-progress-fill"></div>
+            </div>
+            <span style="font-size: 0.74rem; opacity: 0.8;">Tarda ~5 segundos en tiempo real</span>
+          </div>
+          <video id="story-preview-video" class="story-preview-video" autoplay loop muted playsinline controls hidden></video>
+          <p id="story-video-meta" class="story-meta-hint">Video vertical 720 × 1280 · 5 segundos · 30 fps</p>
+        </div>
+        <div class="modal-actions">
+          <button id="story-video-share-btn" class="btn btn-primary" type="button" hidden style="width: 100%; padding: 12px 18px;">
+            Compartir video en redes
+          </button>
+          <button id="story-video-download-btn" class="btn btn-primary" type="button" hidden style="width: 100%; padding: 12px 18px;">
+            Descargar video (9:16)
+          </button>
+          <button id="story-video-regen-btn" class="btn btn-ghost" type="button" hidden style="width: 100%; padding: 11px 18px;">
+            Volver a grabar video
+          </button>
+        </div>
+      </div>
+
+      <p id="story-status" class="modal-status" hidden></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/card-app.js"></script>
+</body>
+</html>
