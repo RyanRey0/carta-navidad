@@ -20,7 +20,7 @@ import {
   hashString
 } from "./catalog.js";
 import { parseLocationHash, encodeTeamHash } from "./codec.js";
-import { renderStoryPngBlob, renderStoryVideoBlob } from "./exporter.js";
+import { renderStoryPngBlob, renderStoryVideoBlob } from "./exporter.js?v=20261225c";
 import {
   getGlobeMotionSpeed,
   computeGlobeActorTransform,
