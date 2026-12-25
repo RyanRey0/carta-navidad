@@ -1611,6 +1611,12 @@ body.has-admin-pill .app-shell {
   height: 28px;
 }
 
+.stationery-card.is-story-frame .globe-plate {
+  font-size: 0.54rem;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+}
+
 .stationery-card.is-story-frame .globe-wish-wrap {
   min-height: 32px;
   margin-top: 6px;
