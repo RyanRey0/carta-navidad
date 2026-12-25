@@ -23,19 +23,29 @@
             </svg>
           </div>
           <p id="gate-kicker" class="gate-kicker">Navidad en equipo</p>
-          <h1 id="gate-title" class="gate-title">Hay una carta para ti</h1>
-          <p id="gate-subtitle" class="gate-subtitle">Escribe tu nombre para desbloquear tu sobre lacrado y tu bola de nieve asignada.</p>
+          <h1 id="gate-title" class="gate-title">Encuentra tu carta</h1>
+          <p id="gate-subtitle" class="gate-subtitle">Elige tu nombre en la lista o búscalo para abrir la carta y la bola de nieve asignadas para ti.</p>
 
           <form id="gate-form" class="gate-form" novalidate>
-            <input id="gate-name-input" class="gate-input" type="text" placeholder="Ej. Sofía Quispe" autocomplete="given-name" maxlength="48" aria-label="Tu nombre">
-            <button id="gate-submit-btn" class="btn btn-primary" type="submit" style="width: 100%; padding: 13px 18px;">
+            <input id="gate-name-input" class="gate-input" type="search" placeholder="Busca o escribe tu nombre..." autocomplete="off" maxlength="48" aria-label="Busca o escribe tu nombre">
+            <button id="gate-submit-btn" class="btn btn-primary" type="submit" style="width: 100%; padding: 12px 18px;">
               Abrir mi carta
             </button>
           </form>
 
-          <div id="gate-matches" class="gate-matches" hidden>
-            <p class="gate-matches-label">Encontramos varios nombres parecidos. Elige el tuyo:</p>
-            <div id="gate-match-list" class="gate-match-list"></div>
+          <div id="gate-roster-wrap" class="gate-roster-wrap" hidden>
+            <p id="gate-roster-count" class="gate-roster-count"></p>
+            <div id="gate-roster-list" class="gate-roster-grid" role="list" aria-label="Integrantes del equipo"></div>
+          </div>
+
+          <div id="gate-no-match" class="gate-no-match" hidden>
+            <p id="gate-no-match-text" class="gate-no-match-text"></p>
+            <button id="gate-fallback-btn" class="btn btn-ghost btn-sm" type="button" style="color: var(--ink); background: rgba(255,255,255,0.85); border-color: hsla(40, 62%, 44%, 0.45);"></button>
+          </div>
+
+          <div id="gate-error-box" class="gate-error-box" hidden>
+            <p id="gate-error-text" class="gate-no-match-text">Este enlace parece incompleto o cortado al copiarlo. Pide que lo vuelvan a enviar completo o crea uno nuevo.</p>
+            <a class="btn btn-primary btn-sm" href="./admin.html">Ir al panel de administrador</a>
           </div>
 
           <p id="gate-meta" class="gate-meta"></p>
@@ -47,9 +57,14 @@
     <section id="envelope-stage" class="stage envelope-stage" hidden aria-label="Sobre de Navidad">
       <p id="envelope-kicker" class="stage-kicker">Correspondencia de Navidad</p>
 
+      <div id="saved-team-banner" class="saved-team-banner" hidden>
+        <span id="saved-team-banner-text">Tienes un equipo guardado en este navegador.</span>
+        <button id="open-saved-team-btn" class="text-link-btn" type="button">Abrir enlace del equipo</button>
+      </div>
+
       <div id="fallback-banner" class="fallback-banner" hidden>
         <span id="fallback-banner-text">Creamos una postal especial con tu nombre.</span>
-        <button id="switch-person-btn" class="text-link-btn" type="button">Cambiar persona</button>
+        <button id="switch-person-btn" class="text-link-btn" type="button">Volver a la lista</button>
       </div>
 
       <div class="envelope-scene">

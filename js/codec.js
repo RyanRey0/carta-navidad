@@ -57,10 +57,12 @@ async function encodeCompactObject(obj) {
   const json = JSON.stringify(obj);
   const rawBytes = new TextEncoder().encode(json);
   const compressed = await compressRawBytes(rawBytes);
+  // Delimitamos con letras alfanuméricas (z...E / u...E) para evitar que apps de chat
+  // recorten un '-' o '_' al final del enlace.
   if (compressed && compressed.length < rawBytes.length) {
-    return `z.${bytesToBase64Url(compressed)}`;
+    return `z${bytesToBase64Url(compressed)}E`;
   }
-  return `u.${bytesToBase64Url(rawBytes)}`;
+  return `u${bytesToBase64Url(rawBytes)}E`;
 }
 
 async function decodeCompactObject(token) {
@@ -69,10 +71,15 @@ async function decodeCompactObject(token) {
   try {
     let rawBytes;
     if (clean.startsWith("z.")) {
-      const compBytes = base64UrlToBytes(clean.slice(2));
-      rawBytes = await decompressRawBytes(compBytes);
+      // Compatibilidad con enlaces anteriores z.<b64>
+      rawBytes = await decompressRawBytes(base64UrlToBytes(clean.slice(2)));
     } else if (clean.startsWith("u.")) {
+      // Compatibilidad con enlaces anteriores u.<b64>
       rawBytes = base64UrlToBytes(clean.slice(2));
+    } else if (clean.startsWith("z") && clean.endsWith("E") && clean.length > 2) {
+      rawBytes = await decompressRawBytes(base64UrlToBytes(clean.slice(1, -1)));
+    } else if (clean.startsWith("u") && clean.endsWith("E") && clean.length > 2) {
+      rawBytes = base64UrlToBytes(clean.slice(1, -1));
     } else {
       rawBytes = base64UrlToBytes(clean);
     }
@@ -185,10 +192,12 @@ export async function parseLocationHash(hash) {
   if (raw.startsWith("e=")) {
     const team = await decodeTeamHash(raw);
     if (team) return { mode: "team", team };
+    return { mode: "team_error" };
   }
   if (raw.startsWith("c=")) {
     const card = await decodeCardHash(raw);
     if (card) return { mode: "card", card };
+    return { mode: "card_error" };
   }
   return { mode: "demo" };
 }

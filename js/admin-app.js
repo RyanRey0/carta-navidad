@@ -187,12 +187,10 @@ async function refreshShareLinkAndStats() {
   statClasica.textContent = String(clasicaCount);
 
   if (state.members.length === 0) {
-    const base = new URL(window.location.href);
-    base.pathname = base.pathname.replace(/\/admin\.html$/i, "/");
-    base.hash = "";
-    base.search = "";
-    teamShareUrlInput.value = base.toString();
-    openTeamUrlBtn.href = base.toString();
+    teamShareUrlInput.value = "";
+    openTeamUrlBtn.removeAttribute("href");
+    openTeamUrlBtn.classList.add("is-disabled");
+    openTeamUrlBtn.setAttribute("aria-disabled", "true");
     shareBadge.textContent = "0 personas · agrega nombres";
     return;
   }
@@ -201,6 +199,8 @@ async function refreshShareLinkAndStats() {
   if (seq !== shareUpdateSeq) return;
   teamShareUrlInput.value = url;
   openTeamUrlBtn.href = url;
+  openTeamUrlBtn.classList.remove("is-disabled");
+  openTeamUrlBtn.setAttribute("aria-disabled", "false");
   const countLabel = `${state.members.length} ${state.members.length === 1 ? "persona" : "personas"}`;
   shareBadge.textContent = `${countLabel} · ${url.length} caract.`;
 }
@@ -408,11 +408,47 @@ function animateAmbient(now) {
   requestAnimationFrame(animateAmbient);
 }
 
+function updateApplyButtonLabel() {
+  const count = parseTeamLines(bulkTextarea.value).length;
+  applyBulkBtn.textContent = count > 0
+    ? `Aplicar lista (${count} ${count === 1 ? "persona" : "personas"})`
+    : "Aplicar lista";
+}
+
+function applyBulkLines({ silentIfEmpty = false } = {}) {
+  const parsed = parseTeamLines(bulkTextarea.value);
+  if (parsed.length === 0) {
+    if (!silentIfEmpty) {
+      showToast("Pega al menos un nombre en el cuadro de texto.");
+      bulkTextarea.focus();
+    }
+    return false;
+  }
+  state = assignTeamRoster({
+    teamTitle: sanitizeText(teamTitleInput.value, 60) || "Nuestro Equipo",
+    sender: sanitizeText(senderInput.value, 48),
+    relation: relationSelect.value,
+    seed: `n${Date.now().toString(36).slice(-5)}`,
+    members: parsed
+  });
+  renderRoster();
+  updateApplyButtonLabel();
+  showToast(`¡Listo! ${state.members.length} cartas asignadas en un solo enlace.`);
+  return true;
+}
+
 /* ================= EVENTOS ================= */
 function init() {
   teamTitleInput.value = state.teamTitle;
   senderInput.value = state.sender;
   relationSelect.value = state.relation;
+
+  if (state.members.length > 0 && !bulkTextarea.value.trim()) {
+    bulkTextarea.value = state.members
+      .map((m) => (m.customNote ? `${m.name} | ${m.customNote}` : m.name))
+      .join("\n");
+  }
+  updateApplyButtonLabel();
 
   renderGallery();
   renderRoster();
@@ -440,31 +476,20 @@ function init() {
     refreshShareLinkAndStats();
   });
 
+  bulkTextarea.addEventListener("input", updateApplyButtonLabel);
+
   loadSampleBtn.addEventListener("click", () => {
     bulkTextarea.value = SAMPLE_LIST;
     if (!senderInput.value.trim()) {
       senderInput.value = "Tu equipo";
       state.sender = "Tu equipo";
     }
+    updateApplyButtonLabel();
     showToast("Lista de ejemplo cargada. Pulsa “Aplicar lista”.");
   });
 
   applyBulkBtn.addEventListener("click", () => {
-    const parsed = parseTeamLines(bulkTextarea.value);
-    if (parsed.length === 0) {
-      showToast("Pega al menos un nombre en el cuadro de texto.");
-      bulkTextarea.focus();
-      return;
-    }
-    state = assignTeamRoster({
-      teamTitle: sanitizeText(teamTitleInput.value, 60) || "Nuestro Equipo",
-      sender: sanitizeText(senderInput.value, 48),
-      relation: relationSelect.value,
-      seed: `n${Date.now().toString(36).slice(-5)}`,
-      members: parsed
-    });
-    renderRoster();
-    showToast(`¡Listo! ${state.members.length} cartas asignadas sin repetir escenas.`);
+    applyBulkLines();
   });
 
   shuffleAllBtn.addEventListener("click", () => {
@@ -508,8 +533,34 @@ function init() {
     }
   });
 
-  copyTeamUrlBtn.addEventListener("click", () => {
+  copyTeamUrlBtn.addEventListener("click", async () => {
+    if (state.members.length === 0) {
+      const applied = applyBulkLines({ silentIfEmpty: true });
+      if (!applied) {
+        showToast("Primero pega los nombres de tu equipo y pulsa «Aplicar lista».");
+        bulkTextarea.focus();
+        return;
+      }
+      await refreshShareLinkAndStats();
+    }
+    if (!teamShareUrlInput.value) {
+      await refreshShareLinkAndStats();
+    }
     copyText(teamShareUrlInput.value, "Enlace único del equipo copiado.");
+  });
+
+  openTeamUrlBtn.addEventListener("click", async (ev) => {
+    if (state.members.length === 0) {
+      ev.preventDefault();
+      const applied = applyBulkLines({ silentIfEmpty: true });
+      if (!applied) {
+        showToast("Primero pega los nombres de tu equipo y pulsa «Aplicar lista».");
+        bulkTextarea.focus();
+        return;
+      }
+      await refreshShareLinkAndStats();
+      window.open(teamShareUrlInput.value, "_blank", "noopener");
+    }
   });
 
   exportJsonBtn.addEventListener("click", () => {

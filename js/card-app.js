@@ -12,12 +12,13 @@ import {
   WISHES,
   sanitizeText,
   normalizeNameKey,
+  matchTeamMembers,
   slugify,
   getSeasonalRibbon,
   resolveCardPresentation,
   hashString
 } from "./catalog.js";
-import { parseLocationHash } from "./codec.js";
+import { parseLocationHash, encodeTeamHash } from "./codec.js";
 import { renderStoryPngBlob, renderStoryVideoBlob } from "./exporter.js";
 
 /* ================= DOM ================= */
@@ -30,8 +31,14 @@ const gateTitle = document.getElementById("gate-title");
 const gateSubtitle = document.getElementById("gate-subtitle");
 const gateForm = document.getElementById("gate-form");
 const gateNameInput = document.getElementById("gate-name-input");
-const gateMatches = document.getElementById("gate-matches");
-const gateMatchList = document.getElementById("gate-match-list");
+const gateRosterWrap = document.getElementById("gate-roster-wrap");
+const gateRosterCount = document.getElementById("gate-roster-count");
+const gateRosterList = document.getElementById("gate-roster-list");
+const gateNoMatch = document.getElementById("gate-no-match");
+const gateNoMatchText = document.getElementById("gate-no-match-text");
+const gateFallbackBtn = document.getElementById("gate-fallback-btn");
+const gateErrorBox = document.getElementById("gate-error-box");
+const gateErrorText = document.getElementById("gate-error-text");
 const gateMeta = document.getElementById("gate-meta");
 
 const envelopeStage = document.getElementById("envelope-stage");
@@ -40,6 +47,9 @@ const waxSealBtn = document.getElementById("wax-seal-btn");
 const envRecipientLabel = document.getElementById("env-recipient-label");
 const envPeekText = document.getElementById("env-peek-text");
 const envelopeKicker = document.getElementById("envelope-kicker");
+const savedTeamBanner = document.getElementById("saved-team-banner");
+const savedTeamBannerText = document.getElementById("saved-team-banner-text");
+const openSavedTeamBtn = document.getElementById("open-saved-team-btn");
 const fallbackBanner = document.getElementById("fallback-banner");
 const fallbackBannerText = document.getElementById("fallback-banner-text");
 const switchPersonBtn = document.getElementById("switch-person-btn");
@@ -230,8 +240,9 @@ function applyCardConfig(cfg, { fromTeam = false, isFallback = false } = {}) {
     fallbackBannerText.textContent = `No estabas en la lista, así que creamos una postal especial para ${activeConfig.recipient}.`;
     fallbackBanner.hidden = false;
     envChangePersonBtn.hidden = true;
-  } else if (fromTeam) {
+  } else if (fromTeam && activeConfig.recipient) {
     fallbackBanner.hidden = true;
+    envChangePersonBtn.textContent = `¿No eres ${activeConfig.recipient}? Volver a la lista`;
     envChangePersonBtn.hidden = false;
   } else {
     fallbackBanner.hidden = true;
@@ -246,11 +257,10 @@ function showStage(stageName) {
   isCardVisible = stageName === "card";
 }
 
-/* ================= TEAM GATE MATCHING ================= */
+/* ================= TEAM GATE MATCHING & LISTA SELECCIONABLE ================= */
+let pendingFallbackName = "";
+
 function openTeamMember(member, isFallback = false) {
-  if (!isFallback) {
-    try { sessionStorage.setItem(getTeamSessionKey(), member.name); } catch (err) {}
-  }
   applyCardConfig(
     {
       recipient: member.name,
@@ -267,74 +277,86 @@ function openTeamMember(member, isFallback = false) {
     },
     { fromTeam: true, isFallback }
   );
-  gateMatches.hidden = true;
+  gateNoMatch.hidden = true;
   envelopeEl.classList.remove("is-opening");
   resetCardRevealState();
   showStage("envelope");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
+function renderGateRoster(rawQuery = "") {
+  if (!currentTeam) return;
+  const members = currentTeam.members || [];
+  const cleanQuery = sanitizeText(rawQuery, 48);
+  const { matches } = matchTeamMembers(members, cleanQuery);
+
+  gateRosterList.innerHTML = "";
+  if (matches.length > 0) {
+    gateRosterWrap.hidden = false;
+    gateNoMatch.hidden = true;
+    pendingFallbackName = "";
+
+    gateRosterCount.textContent = cleanQuery
+      ? `Mostrando ${matches.length} de ${members.length} integrantes`
+      : `Elige tu nombre (${members.length} ${members.length === 1 ? "integrante" : "integrantes"})`;
+
+    matches.forEach((member) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "gate-member-btn";
+      btn.setAttribute("role", "listitem");
+
+      const dot = document.createElement("span");
+      dot.className = "gate-member-dot";
+      dot.setAttribute("aria-hidden", "true");
+
+      const label = document.createElement("span");
+      label.className = "gate-member-name";
+      label.textContent = member.name;
+
+      btn.appendChild(dot);
+      btn.appendChild(label);
+      btn.addEventListener("click", () => openTeamMember(member, false));
+      gateRosterList.appendChild(btn);
+    });
+  } else {
+    gateRosterWrap.hidden = true;
+    pendingFallbackName = cleanQuery;
+    gateNoMatchText.textContent = `No encontramos «${cleanQuery}» en la lista del equipo. Revisa si hay algún error al escribir o elige tu nombre borrando el buscador.`;
+    gateFallbackBtn.textContent = `Abrir una carta especial para «${cleanQuery}»`;
+    gateNoMatch.hidden = false;
+  }
+}
+
 function handleGateSearch(rawName) {
+  if (!currentTeam) return;
   const clean = sanitizeText(rawName, 48);
-  const query = normalizeNameKey(clean);
-  if (!query) {
-    showToast("Escribe tu nombre para buscar tu carta.");
+  if (!clean) {
+    renderGateRoster("");
+    showToast("Elige tu nombre de la lista o escríbelo para buscar.");
     gateNameInput.focus();
     return;
   }
 
-  const members = currentTeam.members || [];
-  // 1. Coincidencia exacta normalizada (sin tildes ni mayúsculas)
-  const exact = members.find((m) => normalizeNameKey(m.name) === query);
+  const { exact, matches } = matchTeamMembers(currentTeam.members || [], clean);
   if (exact) {
     openTeamMember(exact, false);
     return;
   }
-
-  // 2. Coincidencia por primer nombre o contiene palabra completa
-  const queryTokens = query.split(" ").filter(Boolean);
-  const partialMatches = members.filter((m) => {
-    const key = normalizeNameKey(m.name);
-    const tokens = key.split(" ").filter(Boolean);
-    if (queryTokens.length === 1) {
-      return tokens[0] === queryTokens[0] || tokens.includes(queryTokens[0]);
-    }
-    return key.includes(query);
-  });
-
-  if (partialMatches.length === 1) {
-    openTeamMember(partialMatches[0], false);
+  if (matches.length === 1) {
+    openTeamMember(matches[0], false);
+    return;
+  }
+  if (matches.length > 1) {
+    renderGateRoster(clean);
+    showToast("Elige tu nombre de las opciones filtradas.");
+    const firstBtn = gateRosterList.querySelector(".gate-member-btn");
+    if (firstBtn) firstBtn.focus();
     return;
   }
 
-  if (partialMatches.length > 1) {
-    gateMatchList.innerHTML = "";
-    partialMatches.forEach((m) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "gate-match-chip";
-      btn.textContent = m.name;
-      btn.addEventListener("click", () => openTeamMember(m, false));
-      gateMatchList.appendChild(btn);
-    });
-    gateMatches.hidden = false;
-    return;
-  }
-
-  // 3. Fallback determinista cálido con la firma del equipo
-  openTeamMember(
-    {
-      name: clean,
-      customNote: "",
-      sceneIdx: -1,
-      themeIdx: -1,
-      baseIdx: -1,
-      snowIdx: -1,
-      plateIdx: -1,
-      msgIdx: -1
-    },
-    true
-  );
+  // Sin coincidencias: mostrar panel explícito sin abrir una carta genérica en silencio
+  renderGateRoster(clean);
 }
 
 /* ================= NIEVE AMBIENTAL Y CHISPAS ================= */
@@ -1122,16 +1144,45 @@ function wireEvents() {
   });
 
   gateNameInput.addEventListener("input", () => {
-    gateMatches.hidden = true;
+    renderGateRoster(gateNameInput.value);
+  });
+
+  gateFallbackBtn.addEventListener("click", () => {
+    if (!currentTeam || !pendingFallbackName) return;
+    openTeamMember(
+      {
+        name: pendingFallbackName,
+        customNote: "",
+        sceneIdx: -1,
+        themeIdx: -1,
+        baseIdx: -1,
+        snowIdx: -1,
+        plateIdx: -1,
+        msgIdx: -1
+      },
+      true
+    );
+  });
+
+  openSavedTeamBtn.addEventListener("click", async () => {
+    try {
+      const raw = localStorage.getItem("carta_navidad_admin_v1");
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (!saved || !Array.isArray(saved.members) || saved.members.length === 0) return;
+      const hash = await encodeTeamHash(saved);
+      window.location.hash = hash;
+    } catch (err) {
+      window.location.href = "./admin.html";
+    }
   });
 
   const backToGate = () => {
     if (!currentTeam) return;
-    try { sessionStorage.removeItem(getTeamSessionKey()); } catch (err) {}
-    gateMatches.hidden = true;
     gateNameInput.value = "";
+    renderGateRoster("");
     showStage("gate");
-    gateNameInput.focus();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   };
   switchPersonBtn.addEventListener("click", backToGate);
   envChangePersonBtn.addEventListener("click", backToGate);
@@ -1285,6 +1336,28 @@ function wireEvents() {
 async function initApp() {
   const parsed = await parseLocationHash(window.location.hash);
   mode = parsed.mode;
+  savedTeamBanner.hidden = true;
+  gateErrorBox.hidden = true;
+  gateForm.hidden = false;
+
+  if (mode === "team_error" || mode === "card_error") {
+    currentTeam = null;
+    adminLinkPill.hidden = true;
+    document.body.classList.remove("has-admin-pill");
+    gateKicker.textContent = "Enlace incompleto";
+    gateTitle.textContent = "No pudimos abrir esta carta";
+    gateSubtitle.textContent = "Parece que el enlace se cortó al copiarlo o pegarlo.";
+    gateForm.hidden = true;
+    gateRosterWrap.hidden = true;
+    gateNoMatch.hidden = true;
+    gateErrorText.textContent = mode === "team_error"
+      ? "Este enlace de equipo está incompleto o alterado. Pide que te lo envíen completo o genera uno nuevo en el panel."
+      : "Este enlace individual está incompleto o alterado. Pide que te lo envíen completo o genera uno nuevo en el panel.";
+    gateErrorBox.hidden = false;
+    gateMeta.textContent = "";
+    showStage("gate");
+    return;
+  }
 
   if (mode === "team") {
     currentTeam = parsed.team;
@@ -1293,13 +1366,12 @@ async function initApp() {
 
     const year = new Date().getFullYear();
     gateKicker.textContent = `${currentTeam.teamTitle} · Navidad ${year}`;
-    gateTitle.textContent = "Desbloquea tu carta";
+    gateTitle.textContent = "Encuentra tu carta";
     gateSubtitle.textContent = currentTeam.sender
-      ? `${currentTeam.sender} preparó una tarjeta y una bola de nieve única para cada integrante.`
-      : "Escribe tu nombre para abrir tu sobre lacrado y tu bola de nieve asignada.";
-    gateMeta.textContent = `${currentTeam.members.length} ${currentTeam.members.length === 1 ? "carta preparada" : "cartas preparadas"} · 16 diseños disponibles`;
+      ? `${currentTeam.sender} preparó una carta y una bola de nieve única para cada integrante. Elige tu nombre o búscalo.`
+      : "Elige tu nombre en la lista o búscalo para abrir la carta y la bola de nieve asignadas para ti.";
+    gateMeta.textContent = `${currentTeam.members.length} ${currentTeam.members.length === 1 ? "carta preparada" : "cartas preparadas"} · un solo enlace`;
 
-    // Establecer tema elegante antes de mostrar el gate
     applyCardConfig(
       {
         recipient: "",
@@ -1316,18 +1388,9 @@ async function initApp() {
       { fromTeam: true, isFallback: false }
     );
 
-    // Recordar selección previa dentro de esta pestaña
-    let savedName = "";
-    try { savedName = sessionStorage.getItem(getTeamSessionKey()) || ""; } catch (err) {}
-    const savedMember = savedName
-      ? currentTeam.members.find((m) => normalizeNameKey(m.name) === normalizeNameKey(savedName))
-      : null;
-
-    if (savedMember) {
-      openTeamMember(savedMember, false);
-    } else {
-      showStage("gate");
-    }
+    gateNameInput.value = "";
+    renderGateRoster("");
+    showStage("gate");
     return;
   }
 
@@ -1346,7 +1409,6 @@ async function initApp() {
   currentTeam = null;
   const daySeed = new Date().toISOString().slice(0, 10);
   const demoSceneIdx = hashString(daySeed) % GLOBE_SCENES.length;
-  // Dar prioridad a monumentos del Perú en demo si coincide o Machu Picchu por defecto
   const initialIdx = demoSceneIdx < 8 ? 0 : demoSceneIdx;
   applyCardConfig(
     {
@@ -1363,6 +1425,19 @@ async function initApp() {
     },
     { fromTeam: false, isFallback: false }
   );
+
+  // Si este navegador tiene un equipo guardado desde admin.html, ofrecer abrirlo en 1 clic
+  try {
+    const raw = localStorage.getItem("carta_navidad_admin_v1");
+    if (raw) {
+      const saved = JSON.parse(raw);
+      if (saved && Array.isArray(saved.members) && saved.members.length > 0) {
+        savedTeamBannerText.textContent = `Tienes un equipo guardado (${saved.members.length} ${saved.members.length === 1 ? "persona" : "personas"}).`;
+        savedTeamBanner.hidden = false;
+      }
+    }
+  } catch (err) {}
+
   adminLinkPill.hidden = false;
   document.body.classList.add("has-admin-pill");
   envelopeEl.classList.remove("is-opening");

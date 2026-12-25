@@ -30,16 +30,16 @@
     <section class="admin-panel share-box" aria-label="Enlace único para el equipo">
       <div class="share-box-head">
         <div>
-          <h2 class="admin-panel-title">Enlace único para compartir en tu grupo</h2>
-          <p class="admin-panel-desc">Pega este enlace en WhatsApp, Slack o Teams. Cada persona escribe su nombre para desbloquear su propia carta.</p>
+          <h2 class="admin-panel-title">Un solo enlace para todo tu equipo</h2>
+          <p class="admin-panel-desc">No necesitas enviar 16 enlaces distintos: comparte este único enlace en tu grupo y cada persona se identificará en la lista para recibir la carta y bola de nieve que le toca.</p>
         </div>
-        <span id="share-badge" class="share-badge">0 personas · 0 caract.</span>
+        <span id="share-badge" class="share-badge">0 personas · agrega nombres</span>
       </div>
 
       <div class="share-url-row">
-        <input id="team-share-url" class="share-url-input" type="text" readonly value="" aria-label="Enlace único del equipo">
+        <input id="team-share-url" class="share-url-input" type="text" readonly value="" placeholder="Primero pega tus nombres abajo y pulsa «Aplicar lista»..." aria-label="Enlace único del equipo">
         <button id="copy-team-url-btn" class="btn btn-primary" type="button">Copiar enlace del equipo</button>
-        <a id="open-team-url-btn" class="btn btn-ghost" href="./" target="_blank" rel="noopener">Probar enlace ↗</a>
+        <a id="open-team-url-btn" class="btn btn-ghost is-disabled" href="./" target="_blank" rel="noopener" aria-disabled="true">Probar enlace ↗</a>
       </div>
 
       <div class="stats-strip">

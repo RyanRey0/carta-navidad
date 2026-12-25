@@ -1302,3 +1302,108 @@ export function resolveCardPresentation(cfg) {
     wishOrder
   };
 }
+
+/**
+ * Distancia de edición Levenshtein (pura, acotada) para tolerar pequeños errores tipográficos.
+ */
+export function levenshtein(a, b) {
+  const s = String(a || "");
+  const t = String(b || "");
+  if (s === t) return 0;
+  if (!s.length) return t.length;
+  if (!t.length) return s.length;
+
+  const prev = new Array(t.length + 1);
+  const curr = new Array(t.length + 1);
+  for (let j = 0; j <= t.length; j++) prev[j] = j;
+
+  for (let i = 1; i <= s.length; i++) {
+    curr[0] = i;
+    const sc = s.charCodeAt(i - 1);
+    for (let j = 1; j <= t.length; j++) {
+      const cost = sc === t.charCodeAt(j - 1) ? 0 : 1;
+      curr[j] = Math.min(prev[j] + 1, curr[j - 1] + 1, prev[j - 1] + cost);
+    }
+    for (let j = 0; j <= t.length; j++) prev[j] = curr[j];
+  }
+  return prev[t.length];
+}
+
+/**
+ * Busca integrantes en la lista del equipo tolerando tildes, mayúsculas,
+ * prefijos, apellidos y errores de 1 carácter en palabras de 4+ letras.
+ */
+export function matchTeamMembers(members = [], rawQuery = "") {
+  const list = Array.isArray(members) ? members : [];
+  const query = normalizeNameKey(rawQuery);
+  if (!query) {
+    return { exact: null, matches: list.slice() };
+  }
+
+  let exact = null;
+  const queryTokens = query.split(" ").filter(Boolean);
+  const ranked = [];
+
+  for (let i = 0; i < list.length; i++) {
+    const member = list[i];
+    const key = normalizeNameKey(member.name);
+    if (!key) continue;
+
+    if (key === query) {
+      if (!exact) exact = member;
+      ranked.push({ member, score: 0, idx: i });
+      continue;
+    }
+
+    if (key.includes(query)) {
+      ranked.push({ member, score: key.startsWith(query) ? 1 : 2, idx: i });
+      continue;
+    }
+
+    if (key.length >= 3 && query.includes(key)) {
+      ranked.push({ member, score: 3, idx: i });
+      continue;
+    }
+
+    const memberTokens = key.split(" ").filter(Boolean);
+    let allTokensMatched = true;
+    let fuzzyPenalty = 0;
+
+    for (const qt of queryTokens) {
+      let tokenMatched = false;
+      let bestCost = 2;
+
+      for (const mt of memberTokens) {
+        if (mt === qt || mt.startsWith(qt)) {
+          tokenMatched = true;
+          bestCost = Math.min(bestCost, mt === qt ? 0 : 0.4);
+          break;
+        }
+        if (qt.length >= 4 && mt.length >= 4 && Math.abs(qt.length - mt.length) <= 1) {
+          const dist = levenshtein(qt, mt);
+          if (dist <= 1) {
+            tokenMatched = true;
+            bestCost = Math.min(bestCost, 1);
+          }
+        }
+      }
+
+      if (!tokenMatched) {
+        allTokensMatched = false;
+        break;
+      }
+      fuzzyPenalty += bestCost;
+    }
+
+    if (allTokensMatched) {
+      ranked.push({ member, score: 4 + fuzzyPenalty, idx: i });
+    }
+  }
+
+  ranked.sort((a, b) => (a.score - b.score) || (a.idx - b.idx));
+  return {
+    exact,
+    matches: ranked.map((r) => r.member)
+  };
+}
+
