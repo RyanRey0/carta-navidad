@@ -24,33 +24,34 @@
           </div>
           <p id="gate-kicker" class="gate-kicker">Navidad en equipo</p>
           <h1 id="gate-title" class="gate-title">Encuentra tu carta</h1>
-          <p id="gate-subtitle" class="gate-subtitle">Elige tu nombre en la lista o búscalo para abrir la carta y la bola de nieve asignadas para ti.</p>
+          <p id="gate-subtitle" class="gate-subtitle">Inicia sesión con tu cuenta de Google para abrir la carta preparada para ti.</p>
 
           <div id="gate-google-section" class="gate-google-section" hidden>
             <div id="gate-webview-warn" class="gate-webview-warn" hidden>
-              <strong>¿Abierto desde WhatsApp?</strong> Google suele bloquear el inicio de sesión dentro de apps de chat. Toca el menú (<strong>⋮</strong> o <strong>⋯</strong>) y elige <strong>“Abrir en Chrome / Safari”</strong>, o selecciona tu nombre en la lista de abajo.
+              <strong>¿Abierto desde WhatsApp?</strong> Google suele bloquear el inicio de sesión dentro de apps de chat. Toca el menú (<strong>⋮</strong> o <strong>⋯</strong>) y elige <strong>“Abrir en Chrome / Safari”</strong>, o usa la opción de abajo para escribir tu nombre.
             </div>
             <div id="google-signin-btn-wrap" class="gate-google-btn-wrap"></div>
             <p id="gate-google-status" class="gate-google-status" hidden></p>
-            <div class="gate-divider"><span>o elige tu nombre de la lista</span></div>
           </div>
 
-          <form id="gate-form" class="gate-form" novalidate>
-            <input id="gate-name-input" class="gate-input" type="search" placeholder="Busca o escribe tu nombre..." autocomplete="off" maxlength="48" aria-label="Busca o escribe tu nombre">
-            <button id="gate-submit-btn" class="btn btn-primary" type="submit" style="width: 100%; padding: 12px 18px;">
-              Abrir mi carta
-            </button>
-          </form>
+          <details id="gate-manual-details" class="gate-manual-details">
+            <summary id="gate-manual-summary" class="gate-manual-summary">¿Prefieres escribir tu nombre?</summary>
+            <div class="gate-manual-body">
+              <form id="gate-form" class="gate-form" novalidate>
+                <input id="gate-name-input" class="gate-input" type="text" placeholder="Escribe tu nombre y apellido..." autocomplete="off" maxlength="48" aria-label="Escribe tu nombre">
+                <button id="gate-submit-btn" class="btn btn-primary" type="submit" style="width: 100%; padding: 11px 18px;">
+                  Abrir mi carta
+                </button>
+              </form>
 
-          <div id="gate-roster-wrap" class="gate-roster-wrap" hidden>
-            <p id="gate-roster-count" class="gate-roster-count"></p>
-            <div id="gate-roster-list" class="gate-roster-grid" role="list" aria-label="Integrantes del equipo"></div>
-          </div>
+              <p id="gate-ambiguous-msg" class="gate-google-status" hidden></p>
 
-          <div id="gate-no-match" class="gate-no-match" hidden>
-            <p id="gate-no-match-text" class="gate-no-match-text"></p>
-            <button id="gate-fallback-btn" class="btn btn-ghost btn-sm" type="button" style="color: var(--ink); background: rgba(255,255,255,0.85); border-color: hsla(40, 62%, 44%, 0.45);"></button>
-          </div>
+              <div id="gate-no-match" class="gate-no-match" hidden>
+                <p id="gate-no-match-text" class="gate-no-match-text"></p>
+                <button id="gate-fallback-btn" class="btn btn-ghost btn-sm" type="button" style="color: var(--ink); background: rgba(255,255,255,0.85); border-color: hsla(40, 62%, 44%, 0.45);"></button>
+              </div>
+            </div>
+          </details>
 
           <div id="gate-error-box" class="gate-error-box" hidden>
             <p id="gate-error-text" class="gate-no-match-text">Este enlace parece incompleto o cortado al copiarlo. Pide que lo vuelvan a enviar completo o crea uno nuevo.</p>
@@ -73,7 +74,7 @@
 
       <div id="fallback-banner" class="fallback-banner" hidden>
         <span id="fallback-banner-text">Creamos una postal especial con tu nombre.</span>
-        <button id="switch-person-btn" class="text-link-btn" type="button">Volver a la lista</button>
+        <button id="switch-person-btn" class="text-link-btn" type="button">Cambiar nombre</button>
       </div>
 
       <div class="envelope-scene">

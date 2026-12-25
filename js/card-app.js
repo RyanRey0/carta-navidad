@@ -13,6 +13,7 @@ import {
   sanitizeText,
   normalizeNameKey,
   matchTeamMembers,
+  findTeamMemberByTypedName,
   hashEmail,
   parseGoogleJwt,
   slugify,
@@ -35,11 +36,11 @@ const gateGoogleSection = document.getElementById("gate-google-section");
 const gateWebviewWarn = document.getElementById("gate-webview-warn");
 const googleSignInBtnWrap = document.getElementById("google-signin-btn-wrap");
 const gateGoogleStatus = document.getElementById("gate-google-status");
+const gateManualDetails = document.getElementById("gate-manual-details");
+const gateManualSummary = document.getElementById("gate-manual-summary");
 const gateForm = document.getElementById("gate-form");
 const gateNameInput = document.getElementById("gate-name-input");
-const gateRosterWrap = document.getElementById("gate-roster-wrap");
-const gateRosterCount = document.getElementById("gate-roster-count");
-const gateRosterList = document.getElementById("gate-roster-list");
+const gateAmbiguousMsg = document.getElementById("gate-ambiguous-msg");
 const gateNoMatch = document.getElementById("gate-no-match");
 const gateNoMatchText = document.getElementById("gate-no-match-text");
 const gateFallbackBtn = document.getElementById("gate-fallback-btn");
@@ -248,7 +249,7 @@ function applyCardConfig(cfg, { fromTeam = false, isFallback = false } = {}) {
     envChangePersonBtn.hidden = true;
   } else if (fromTeam && activeConfig.recipient) {
     fallbackBanner.hidden = true;
-    envChangePersonBtn.textContent = `¿No eres ${activeConfig.recipient}? Volver a la lista`;
+    envChangePersonBtn.textContent = `¿No eres ${activeConfig.recipient}? Cambiar persona`;
     envChangePersonBtn.hidden = false;
   } else {
     fallbackBanner.hidden = true;
@@ -263,7 +264,7 @@ function showStage(stageName) {
   isCardVisible = stageName === "card";
 }
 
-/* ================= TEAM GATE MATCHING & LISTA SELECCIONABLE ================= */
+/* ================= TEAM GATE PRIVADO (SIN EXPONER LISTA) ================= */
 let pendingFallbackName = "";
 
 function openTeamMember(member, isFallback = false) {
@@ -283,86 +284,43 @@ function openTeamMember(member, isFallback = false) {
     },
     { fromTeam: true, isFallback }
   );
+  pendingFallbackName = "";
   gateNoMatch.hidden = true;
+  gateAmbiguousMsg.hidden = true;
   envelopeEl.classList.remove("is-opening");
   resetCardRevealState();
   showStage("envelope");
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-function renderGateRoster(rawQuery = "") {
-  if (!currentTeam) return;
-  const members = currentTeam.members || [];
-  const cleanQuery = sanitizeText(rawQuery, 48);
-  const { matches } = matchTeamMembers(members, cleanQuery);
-
-  gateRosterList.innerHTML = "";
-  if (matches.length > 0) {
-    gateRosterWrap.hidden = false;
-    gateNoMatch.hidden = true;
-    pendingFallbackName = "";
-
-    gateRosterCount.textContent = cleanQuery
-      ? `Mostrando ${matches.length} de ${members.length} integrantes`
-      : `Elige tu nombre (${members.length} ${members.length === 1 ? "integrante" : "integrantes"})`;
-
-    matches.forEach((member) => {
-      const btn = document.createElement("button");
-      btn.type = "button";
-      btn.className = "gate-member-btn";
-      btn.setAttribute("role", "listitem");
-
-      const dot = document.createElement("span");
-      dot.className = "gate-member-dot";
-      dot.setAttribute("aria-hidden", "true");
-
-      const label = document.createElement("span");
-      label.className = "gate-member-name";
-      label.textContent = member.name;
-
-      btn.appendChild(dot);
-      btn.appendChild(label);
-      btn.addEventListener("click", () => openTeamMember(member, false));
-      gateRosterList.appendChild(btn);
-    });
-  } else {
-    gateRosterWrap.hidden = true;
-    pendingFallbackName = cleanQuery;
-    gateNoMatchText.textContent = `No encontramos «${cleanQuery}» en la lista del equipo. Revisa si hay algún error al escribir o elige tu nombre borrando el buscador.`;
-    gateFallbackBtn.textContent = `Abrir una carta especial para «${cleanQuery}»`;
-    gateNoMatch.hidden = false;
-  }
-}
-
 function handleGateSearch(rawName) {
   if (!currentTeam) return;
   const clean = sanitizeText(rawName, 48);
-  if (!clean) {
-    renderGateRoster("");
-    showToast("Elige tu nombre de la lista o escríbelo para buscar.");
+  gateNoMatch.hidden = true;
+  gateAmbiguousMsg.hidden = true;
+  pendingFallbackName = "";
+
+  const result = findTeamMemberByTypedName(currentTeam.members || [], clean);
+  if (result.status === "empty") {
+    showToast("Escribe tu nombre para abrir tu carta.");
+    gateNameInput.focus();
+    return;
+  }
+  if (result.status === "matched" && result.member) {
+    openTeamMember(result.member, false);
+    return;
+  }
+  if (result.status === "ambiguous") {
+    gateAmbiguousMsg.textContent = "Hay más de una persona con ese nombre. Escribe tu nombre y apellido completos.";
+    gateAmbiguousMsg.hidden = false;
     gateNameInput.focus();
     return;
   }
 
-  const { exact, matches } = matchTeamMembers(currentTeam.members || [], clean);
-  if (exact) {
-    openTeamMember(exact, false);
-    return;
-  }
-  if (matches.length === 1) {
-    openTeamMember(matches[0], false);
-    return;
-  }
-  if (matches.length > 1) {
-    renderGateRoster(clean);
-    showToast("Elige tu nombre de las opciones filtradas.");
-    const firstBtn = gateRosterList.querySelector(".gate-member-btn");
-    if (firstBtn) firstBtn.focus();
-    return;
-  }
-
-  // Sin coincidencias: mostrar panel explícito sin abrir una carta genérica en silencio
-  renderGateRoster(clean);
+  pendingFallbackName = clean;
+  gateNoMatchText.textContent = `No encontramos «${clean}» en la lista. Revisa cómo está escrito (prueba con tu nombre y apellido) o abre una carta especial para ti.`;
+  gateFallbackBtn.textContent = `Abrir una carta especial para «${clean}»`;
+  gateNoMatch.hidden = false;
 }
 
 /* ================= NIEVE AMBIENTAL Y CHISPAS ================= */
@@ -1150,7 +1108,9 @@ function wireEvents() {
   });
 
   gateNameInput.addEventListener("input", () => {
-    renderGateRoster(gateNameInput.value);
+    pendingFallbackName = "";
+    gateNoMatch.hidden = true;
+    gateAmbiguousMsg.hidden = true;
   });
 
   gateFallbackBtn.addEventListener("click", () => {
@@ -1186,7 +1146,17 @@ function wireEvents() {
   const backToGate = () => {
     if (!currentTeam) return;
     gateNameInput.value = "";
-    renderGateRoster("");
+    pendingFallbackName = "";
+    gateNoMatch.hidden = true;
+    gateAmbiguousMsg.hidden = true;
+    gateGoogleStatus.hidden = true;
+    if (currentTeam.googleClientId) {
+      gateManualDetails.open = false;
+      gateManualSummary.hidden = false;
+    } else {
+      gateManualDetails.open = true;
+      gateManualSummary.hidden = true;
+    }
     showStage("gate");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -1367,8 +1337,9 @@ async function handleGoogleCredential(response) {
   if (!currentTeam || !response || !response.credential) return;
   const profile = parseGoogleJwt(response.credential);
   if (!profile) {
-    gateGoogleStatus.textContent = "No pudimos leer tu cuenta de Google. Elige tu nombre en la lista de abajo.";
+    gateGoogleStatus.textContent = "No pudimos leer tu cuenta de Google. Usa la opción de abajo para escribir tu nombre.";
     gateGoogleStatus.hidden = false;
+    gateManualDetails.open = true;
     return;
   }
 
@@ -1418,14 +1389,17 @@ async function handleGoogleCredential(response) {
     }
   }
 
-  // 3. Usuario no listado: mensaje cálido + prellenar buscador para 1 toque
+  // 3. Usuario no listado: mensaje cálido + prellenar campo privado sin mostrar la lista
   const displayName = profile.givenName || profile.name || "amigo";
-  gateGoogleStatus.textContent = `Hola ${displayName} (${profile.email}): no encontramos tu correo en la lista. Elige tu nombre abajo o abre una carta especial.`;
+  gateGoogleStatus.textContent = `Hola ${displayName} (${profile.email}): no encontramos tu correo en la lista. Escribe tu nombre abajo o abre una carta especial.`;
   gateGoogleStatus.hidden = false;
-  if (profile.name) {
-    gateNameInput.value = profile.name;
-    renderGateRoster(profile.name);
-  }
+  gateManualDetails.open = true;
+  gateNameInput.value = profile.name || "";
+  pendingFallbackName = profile.name || displayName;
+  gateNoMatchText.textContent = "Si figuras con otro nombre o apodo, escríbelo arriba y pulsa «Abrir mi carta».";
+  gateFallbackBtn.textContent = `Abrir una carta especial para «${pendingFallbackName}»`;
+  gateNoMatch.hidden = false;
+  gateAmbiguousMsg.hidden = true;
 }
 
 async function setupGoogleSignIn(clientId) {
@@ -1443,8 +1417,9 @@ async function setupGoogleSignIn(clientId) {
 
   const loaded = await loadGoogleIdentityScript();
   if (!loaded || !window.google || !window.google.accounts || !window.google.accounts.id) {
-    gateGoogleStatus.textContent = "No se pudo cargar Google Sign-In aquí. Elige tu nombre en la lista de abajo.";
+    gateGoogleStatus.textContent = "No se pudo cargar Google Sign-In aquí. Usa la opción de abajo para escribir tu nombre.";
     gateGoogleStatus.hidden = false;
+    gateManualDetails.open = true;
     return;
   }
 
@@ -1468,8 +1443,9 @@ async function setupGoogleSignIn(clientId) {
       width: 280
     });
   } catch (err) {
-    gateGoogleStatus.textContent = "Revisa la configuración del botón de Google o elige tu nombre abajo.";
+    gateGoogleStatus.textContent = "Revisa la configuración del botón de Google o usa la opción de abajo para escribir tu nombre.";
     gateGoogleStatus.hidden = false;
+    gateManualDetails.open = true;
   }
 }
 
@@ -1482,6 +1458,9 @@ async function initApp() {
   gateGoogleSection.hidden = true;
   gateGoogleStatus.hidden = true;
   gateWebviewWarn.hidden = true;
+  gateAmbiguousMsg.hidden = true;
+  gateNoMatch.hidden = true;
+  pendingFallbackName = "";
   gateForm.hidden = false;
 
   if (mode === "team_error" || mode === "card_error") {
@@ -1492,8 +1471,8 @@ async function initApp() {
     gateKicker.textContent = "Enlace incompleto";
     gateTitle.textContent = "No pudimos abrir esta carta";
     gateSubtitle.textContent = "Parece que el enlace se cortó al copiarlo o pegarlo.";
+    gateManualDetails.hidden = true;
     gateForm.hidden = true;
-    gateRosterWrap.hidden = true;
     gateNoMatch.hidden = true;
     gateErrorText.textContent = mode === "team_error"
       ? "Este enlace de equipo está incompleto o alterado. Pide que te lo envíen completo o genera uno nuevo en el panel."
@@ -1512,14 +1491,21 @@ async function initApp() {
     const year = new Date().getFullYear();
     gateKicker.textContent = `${currentTeam.teamTitle} · Navidad ${year}`;
     gateTitle.textContent = "Encuentra tu carta";
-    gateSubtitle.textContent = currentTeam.googleClientId
-      ? (currentTeam.sender
-        ? `${currentTeam.sender} preparó una carta única para cada integrante. Usa Google o elige tu nombre.`
-        : "Inicia sesión con Google o elige tu nombre en la lista para abrir tu carta.")
-      : (currentTeam.sender
-        ? `${currentTeam.sender} preparó una carta y una bola de nieve única para cada integrante. Elige tu nombre o búscalo.`
-        : "Elige tu nombre en la lista o búscalo para abrir la carta y la bola de nieve asignadas para ti.");
-    gateMeta.textContent = `${currentTeam.members.length} ${currentTeam.members.length === 1 ? "carta preparada" : "cartas preparadas"} · un solo enlace`;
+    gateManualDetails.hidden = false;
+    if (currentTeam.googleClientId) {
+      gateSubtitle.textContent = currentTeam.sender
+        ? `${currentTeam.sender} preparó una carta única para ti. Continúa con Google para abrirla.`
+        : "Continúa con Google para abrir la carta preparada para ti.";
+      gateManualDetails.open = false;
+      gateManualSummary.hidden = false;
+    } else {
+      gateSubtitle.textContent = currentTeam.sender
+        ? `${currentTeam.sender} preparó una carta única para ti. Escribe tu nombre para abrirla.`
+        : "Escribe tu nombre y apellido para abrir tu carta personal.";
+      gateManualDetails.open = true;
+      gateManualSummary.hidden = true;
+    }
+    gateMeta.textContent = "Acceso privado · un solo enlace";
 
     applyCardConfig(
       {
@@ -1538,7 +1524,6 @@ async function initApp() {
     );
 
     gateNameInput.value = "";
-    renderGateRoster("");
     showStage("gate");
     if (currentTeam.googleClientId) {
       setupGoogleSignIn(currentTeam.googleClientId);

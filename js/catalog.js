@@ -1441,6 +1441,46 @@ export function matchTeamMembers(members = [], rawQuery = "") {
 }
 
 /**
+ * Busca un único integrante a partir del nombre escrito manualmente sin revelar
+ * listas ni permitir coincidencia por subcadenas o prefijos cortos (anti-fuga).
+ */
+export function findTeamMemberByTypedName(members = [], rawQuery = "") {
+  const list = Array.isArray(members) ? members : [];
+  const query = normalizeNameKey(rawQuery);
+  if (!query) return { status: "empty", member: null };
+  if (query.length < 2) return { status: "not_found", member: null };
+
+  const queryTokens = query.split(" ").filter(Boolean);
+  const tokenMatches = (a, b) => {
+    if (a === b) return true;
+    return a.length >= 4 && b.length >= 4 && Math.abs(a.length - b.length) <= 1 && levenshtein(a, b) <= 1;
+  };
+
+  // Paso 1: coincidencia exacta de nombre completo normalizado
+  const exactMatches = list.filter((m) => normalizeNameKey(m.name) === query);
+  if (exactMatches.length === 1) return { status: "matched", member: exactMatches[0] };
+  if (exactMatches.length > 1) return { status: "ambiguous", member: null };
+
+  // Paso 2: cada palabra escrita coincide con una palabra completa del integrante
+  const wholeMatches = list.filter((m) => {
+    const mt = normalizeNameKey(m.name).split(" ").filter(Boolean);
+    return mt.length > 0 && queryTokens.every((qt) => mt.some((t) => tokenMatches(qt, t)));
+  });
+  if (wholeMatches.length === 1) return { status: "matched", member: wholeMatches[0] };
+  if (wholeMatches.length > 1) return { status: "ambiguous", member: null };
+
+  // Paso 3: cobertura inversa (nombre completo con segundo nombre/apellido cubre el registro)
+  const revMatches = list.filter((m) => {
+    const mt = normalizeNameKey(m.name).split(" ").filter(Boolean);
+    return mt.length > 0 && mt.every((t) => queryTokens.some((qt) => tokenMatches(t, qt)));
+  });
+  if (revMatches.length === 1) return { status: "matched", member: revMatches[0] };
+  if (revMatches.length > 1) return { status: "ambiguous", member: null };
+
+  return { status: "not_found", member: null };
+}
+
+/**
  * Calcula una huella corta (12 hex, 48 bits) del correo normalizado + seed
  * usando SHA-256 (o doble FNV-1a si WebCrypto no está disponible en HTTP inseguro),
  * para no exponer correos en texto plano dentro del enlace compartido.
