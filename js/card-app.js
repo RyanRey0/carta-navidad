@@ -1073,7 +1073,8 @@ async function generateStoryVideo() {
       presentation,
       lastRevealedWish,
       seasonalRibbonText: seasonalRibbon.textContent,
-      durationMs: 5000,
+      envelopeKickerText: envelopeKicker.textContent,
+      durationMs: 8000,
       onProgress: (pct) => {
         storyVideoProgressFill.style.width = `${pct}%`;
         storyVideoProgressLabel.textContent = `Grabando animación… ${pct}%`;
@@ -1092,7 +1093,7 @@ async function generateStoryVideo() {
     storyPreviewVideo.play().catch(() => {});
 
     const mb = (result.blob.size / (1024 * 1024)).toFixed(2);
-    storyVideoMeta.textContent = `Video 720 × 1280 · 5 s · ${result.ext.toUpperCase()} (${mb} MB)`;
+    storyVideoMeta.textContent = `Video 720 × 1280 · ${result.durationSec} s · ${result.ext.toUpperCase()} (${mb} MB)`;
 
     storyVideoDownloadBtn.hidden = false;
     storyVideoDownloadBtn.textContent = `Descargar video .${result.ext.toUpperCase()} (9:16)`;
@@ -1108,7 +1109,7 @@ async function generateStoryVideo() {
       storyVideoDownloadBtn.classList.remove("btn-ghost");
     }
 
-    setStoryStatus(`¡Video listo! Formato ${result.ext.toUpperCase()} de 5 segundos.`);
+    setStoryStatus(`¡Video listo! Formato ${result.ext.toUpperCase()} de ${result.durationSec} segundos.`);
   } catch (err) {
     storyVideoProgressBox.hidden = true;
     storyVideoIdle.hidden = false;

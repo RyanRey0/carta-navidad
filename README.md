@@ -17,5 +17,5 @@ Experiencia web interactiva y personalizada en español para compartir con un eq
 - **Sobre 3D lacrado**, física de bola de nieve agitable (`DeviceMotionEvent` + toque/botón) con escenas animadas en vivo y **escarcha interactiva** sobre el saludo `¡Hola [Nombre], Feliz Navidad!`.
 - **Presentación vertical `9:16` lista para redes sociales** con dos descargas:
   - **Imagen PNG (`1080 × 1920`)**
-  - **Video animado de 5 segundos (`720 × 1280`, 30 fps)** vía `MediaRecorder` con las escenas animadas (MP4 cuando el navegador lo soporta, con respaldo WebM)
+  - **Video animado de 8 segundos (`720 × 1280`, 30 fps)** vía `MediaRecorder` desde la apertura del sobre lacrado hasta las escenas animadas (MP4 cuando el navegador lo soporta, con respaldo WebM)
 - **Panel de administrador (`/admin.html`)**: pega la lista del equipo (`Nombre`, `Nombre | correo@gmail.com | dedicatoria opcional`), mezcla o personaliza bolas de nieve, colores y mensajes con miniaturas en vivo, exporta/importa respaldo JSON y copia **un único enlace comprimido (`#e=...`)** con acceso privado vía Google o búsqueda por nombre.

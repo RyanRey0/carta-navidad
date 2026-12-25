@@ -1,8 +1,9 @@
 /* ==========================================================================
    Exportador vertical 9:16:
    - Imagen PNG de alta resolución (1080 × 1920)
-   - Video animado de 5 segundos (720 × 1280 @ 30 fps) vía MediaRecorder
-     (MP4 preferente con fallback WebM), con capas pre-renderizadas fluidas.
+   - Video animado de 8 segundos (720 × 1280 @ 30 fps) vía MediaRecorder
+     (MP4 preferente con fallback WebM), iniciando con la apertura del sobre
+     lacrado y continuando con las capas animadas de la bola de nieve.
    ========================================================================== */
 
 import { SNOW_STYLES, WISHES, hashString, mulberry32 } from "./catalog.js";
@@ -139,7 +140,15 @@ function readThemePalette() {
     globeSkyTop: styles.getPropertyValue("--globe-sky-top").trim() || "#102334",
     globeSkyBottom: styles.getPropertyValue("--globe-sky-bottom").trim() || "#284c66",
     frostTint: styles.getPropertyValue("--frost-tint").trim() || "#e7f1f8",
-    frostDeep: styles.getPropertyValue("--frost-deep").trim() || "#bfd3e2"
+    frostDeep: styles.getPropertyValue("--frost-deep").trim() || "#bfd3e2",
+    seal: styles.getPropertyValue("--seal").trim() || "#9a1d2e",
+    sealHighlight: styles.getPropertyValue("--seal-highlight").trim() || "#c7384d",
+    sealDark: styles.getPropertyValue("--seal-dark").trim() || "#5f101b",
+    envBody: styles.getPropertyValue("--env-body").trim() || "#efe8dc",
+    envFlap: styles.getPropertyValue("--env-flap").trim() || "#e6ddcf",
+    envFold: styles.getPropertyValue("--env-fold").trim() || "#ddd2c1",
+    envInner: styles.getPropertyValue("--env-inner").trim() || "#1c3244",
+    envText: styles.getPropertyValue("--env-text").trim() || "#20323f"
   };
 }
 
@@ -296,8 +305,8 @@ function computeStoryLayout({ ctx, W, H, activeConfig, presentation, lastReveale
   };
 }
 
-function drawStaticBackdropAndCard(ctx, pal, layout, snowRng) {
-  const { s, W, H, cardX, cardY, cardW, cardH, year, ribbonText } = layout;
+function drawNightBackdrop(ctx, pal, layout) {
+  const { s, W, H, cardY, cardH, year, ribbonText } = layout;
 
   const bgGrad = ctx.createLinearGradient(0, 0, W * 0.25, H);
   bgGrad.addColorStop(0, pal.bgDeep);
@@ -322,6 +331,22 @@ function drawStaticBackdropAndCard(ctx, pal, layout, snowRng) {
   ctx.fillText(ribbonText, W / 2, 88 * s);
   setLetterSpacing(ctx, "0px");
   ctx.restore();
+
+  // Outer footer
+  ctx.save();
+  ctx.textAlign = "center";
+  ctx.textBaseline = "top";
+  ctx.fillStyle = pal.accent;
+  ctx.globalAlpha = 0.86;
+  ctx.font = `500 ${20 * s}px ${UI_FONT}`;
+  setLetterSpacing(ctx, `${3 * s}px`);
+  ctx.fillText(`FELICES FIESTAS · ${year}`, W / 2, cardY + cardH + 46 * s);
+  setLetterSpacing(ctx, "0px");
+  ctx.restore();
+}
+
+function drawStationeryCardPaper(ctx, pal, layout, snowRng) {
+  const { s, W, cardX, cardY, cardW, cardH, year } = layout;
 
   // Stationery Card
   ctx.save();
@@ -368,17 +393,282 @@ function drawStaticBackdropAndCard(ctx, pal, layout, snowRng) {
   ctx.fillText(`✦  NAVIDAD ${year}  ✦`, W / 2, cardY + cardH - 68 * s);
   setLetterSpacing(ctx, "0px");
   ctx.restore();
+}
 
-  // Outer footer
+function drawStaticBackdropAndCard(ctx, pal, layout, snowRng) {
+  drawNightBackdrop(ctx, pal, layout);
+  drawStationeryCardPaper(ctx, pal, layout, snowRng);
+}
+
+function drawEnvelopeOpening(ctx, pal, layout, { activeConfig, presentation, envelopeKickerText, tSec, sealSparks }) {
+  const { s, W, H, gcx, year } = layout;
+  const envW = 780 * s;
+  const envH = 496 * s;
+  const envX = (W - envW) / 2;
+  const baseEnvY = H * 0.5 - envH * 0.48;
+
+  const enterP = easeOutCubic(tSec / 0.45);
+  const exitP = easeOutCubic((tSec - 1.6) / 0.75);
+  const envAlpha = Math.max(0, Math.min(1, enterP * (1 - exitP)));
+  if (envAlpha <= 0.01) return;
+
+  const offsetY = (1 - enterP) * 28 * s + exitP * 130 * s;
+  const envY = baseEnvY + offsetY;
+  const flapP = easeOutCubic((tSec - 0.78) / 0.68);
+  const peekP = easeOutCubic((tSec - 1.02) / 0.68);
+  const sealBreakP = Math.max(0, Math.min(1, (tSec - 0.52) / 0.38));
+
+  ctx.save();
+  ctx.globalAlpha = envAlpha;
+
+  // Kicker above envelope (fades cleanly as the flap opens upward)
+  const kicker = String(envelopeKickerText || `Correspondencia · Navidad ${year}`).toUpperCase();
+  const kickerAlpha = envAlpha * Math.max(0, 1 - flapP * 1.45);
+  if (kickerAlpha > 0.01) {
+    ctx.save();
+    ctx.globalAlpha = kickerAlpha;
+    ctx.fillStyle = pal.accent;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.font = `600 ${21 * s}px ${UI_FONT}`;
+    setLetterSpacing(ctx, `${4 * s}px`);
+    ctx.fillText(kicker, gcx, envY - 46 * s);
+    setLetterSpacing(ctx, "0px");
+    ctx.restore();
+  }
+
+  // Back shadow & envelope body
+  ctx.save();
+  ctx.shadowColor = "rgba(0, 0, 0, 0.46)";
+  ctx.shadowBlur = 46 * s;
+  ctx.shadowOffsetY = 24 * s;
+  drawRoundedRect(ctx, envX, envY, envW, envH, 24 * s);
+  ctx.fillStyle = pal.envBody;
+  ctx.fill();
+  ctx.restore();
+
+  // Inner dark velvet lining
+  ctx.save();
+  drawRoundedRect(ctx, envX + 8 * s, envY + 8 * s, envW - 16 * s, envH - 16 * s, 18 * s);
+  ctx.fillStyle = pal.envInner;
+  ctx.fill();
+  ctx.restore();
+
+  // Flipped open top flap lining drawn behind the peeking letter
+  const flapTipY = envY + envH * 0.54 - flapP * (envH * 0.98);
+  if (flapP >= 0.5) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(envX + 12 * s, envY + 12 * s);
+    ctx.lineTo(envX + envW - 12 * s, envY + 12 * s);
+    ctx.lineTo(gcx, flapTipY);
+    ctx.closePath();
+    ctx.fillStyle = pal.envInner;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(218, 188, 118, 0.36)";
+    ctx.lineWidth = 2 * s;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Rising cotton peek sheet with greeting
+  if (peekP > 0.01) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(envX - 20 * s, envY - 260 * s, envW + 40 * s, envH * 0.72 + 260 * s);
+    ctx.clip();
+
+    const sheetW = envW * 0.84;
+    const sheetH = envH * 0.76;
+    const sheetX = gcx - sheetW / 2;
+    const sheetY = envY + envH * 0.24 - peekP * 205 * s;
+
+    ctx.save();
+    ctx.shadowColor = "rgba(0,0,0,0.22)";
+    ctx.shadowBlur = 22 * s;
+    ctx.shadowOffsetY = 8 * s;
+    drawRoundedRect(ctx, sheetX, sheetY, sheetW, sheetH, 16 * s);
+    ctx.fillStyle = pal.paper;
+    ctx.fill();
+    ctx.restore();
+
+    drawRoundedRect(ctx, sheetX + 14 * s, sheetY + 14 * s, sheetW - 28 * s, sheetH - 28 * s, 10 * s);
+    ctx.strokeStyle = pal.accentLine;
+    ctx.lineWidth = 1.6 * s;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.ink;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const greetText = presentation.greeting || "¡Hola, Feliz Navidad!";
+    let gSize = greetText.length > 26 ? 34 * s : 40 * s;
+    ctx.font = `600 ${gSize}px ${DISPLAY_FONT}`;
+    const gLines = wrapCanvasLines(ctx, greetText, sheetW - 76 * s).slice(0, 2);
+    gLines.forEach((line, i) => {
+      ctx.fillText(line, gcx, sheetY + 76 * s + i * (gSize * 1.22));
+    });
+    const ruleY = sheetY + 76 * s + gLines.length * (gSize * 1.22) + 6 * s;
+    ctx.strokeStyle = pal.accentStrong;
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.moveTo(gcx - 56 * s, ruleY);
+    ctx.lineTo(gcx + 56 * s, ruleY);
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
+  // Front pocket folds (clipped cleanly to envelope rounded rect)
+  ctx.save();
+  drawRoundedRect(ctx, envX, envY, envW, envH, 24 * s);
+  ctx.clip();
+
+  // Side left fold
+  ctx.beginPath();
+  ctx.moveTo(envX, envY);
+  ctx.lineTo(gcx, envY + envH * 0.56);
+  ctx.lineTo(envX, envY + envH);
+  ctx.closePath();
+  ctx.fillStyle = pal.envFold;
+  ctx.fill();
+
+  // Side right fold
+  ctx.beginPath();
+  ctx.moveTo(envX + envW, envY);
+  ctx.lineTo(gcx, envY + envH * 0.56);
+  ctx.lineTo(envX + envW, envY + envH);
+  ctx.closePath();
+  ctx.fillStyle = pal.envFold;
+  ctx.fill();
+
+  // Bottom triangular fold
+  ctx.beginPath();
+  ctx.moveTo(envX, envY + envH);
+  ctx.lineTo(gcx, envY + envH * 0.44);
+  ctx.lineTo(envX + envW, envY + envH);
+  ctx.closePath();
+  ctx.fillStyle = pal.envBody;
+  ctx.fill();
+  ctx.strokeStyle = "rgba(180, 152, 92, 0.34)";
+  ctx.lineWidth = 2 * s;
+  ctx.stroke();
+
+  // Inner dashed frame accent
+  drawRoundedRect(ctx, envX + 18 * s, envY + 18 * s, envW - 36 * s, envH - 36 * s, 16 * s);
+  ctx.strokeStyle = pal.accentLine;
+  ctx.lineWidth = 1.4 * s;
+  ctx.globalAlpha = envAlpha * 0.55;
+  ctx.stroke();
+  ctx.globalAlpha = envAlpha;
+
+  ctx.restore();
+
+  // Postage stamp (top-right)
+  const stW = 94 * s;
+  const stH = 108 * s;
+  const stX = envX + envW - stW - 32 * s;
+  const stY = envY + 30 * s;
+  ctx.save();
+  drawRoundedRect(ctx, stX, stY, stW, stH, 6 * s);
+  ctx.fillStyle = "hsl(38, 42%, 95%)";
+  ctx.fill();
+  ctx.setLineDash([5 * s, 4 * s]);
+  ctx.strokeStyle = "hsl(352, 52%, 38%)";
+  ctx.lineWidth = 2 * s;
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.strokeStyle = "hsl(352, 46%, 36%)";
+  ctx.lineWidth = 1.3 * s;
+  ctx.strokeRect(stX + 9 * s, stY + 9 * s, stW - 18 * s, stH - 18 * s);
+  drawStar(ctx, stX + stW / 2, stY + 38 * s, 8 * s, "hsl(40, 62%, 52%)", 0.96);
+  ctx.fillStyle = "hsl(352, 52%, 34%)";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.font = `600 ${17 * s}px ${DISPLAY_FONT}`;
+  ctx.fillText("25 DIC", stX + stW / 2, stY + 72 * s);
+  ctx.font = `500 ${11 * s}px ${UI_FONT}`;
+  ctx.fillText("POSTAL", stX + stW / 2, stY + 90 * s);
+  ctx.restore();
+
+  // Recipient label ("PARA / Nombre") on bottom fold
+  const recipientText = activeConfig.recipient || "Ti";
   ctx.save();
   ctx.textAlign = "center";
-  ctx.textBaseline = "top";
-  ctx.fillStyle = pal.accent;
-  ctx.globalAlpha = 0.86;
-  ctx.font = `500 ${20 * s}px ${UI_FONT}`;
-  setLetterSpacing(ctx, `${3 * s}px`);
-  ctx.fillText(`FELICES FIESTAS · ${year}`, W / 2, cardY + cardH + 46 * s);
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = pal.inkMuted;
+  ctx.font = `600 ${18 * s}px ${UI_FONT}`;
+  setLetterSpacing(ctx, `${4 * s}px`);
+  ctx.fillText("PARA", gcx, envY + envH * 0.72);
   setLetterSpacing(ctx, "0px");
+  ctx.fillStyle = pal.envText;
+  const rFont = recipientText.length > 18 ? 38 * s : 46 * s;
+  ctx.font = `600 ${rFont}px ${DISPLAY_FONT}`;
+  ctx.fillText(recipientText, gcx, envY + envH * 0.83);
+  ctx.restore();
+
+  // Front top triangular flap before halfway flip
+  if (flapP < 0.5) {
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(envX + 4 * s, envY + 4 * s);
+    ctx.lineTo(envX + envW - 4 * s, envY + 4 * s);
+    ctx.lineTo(gcx, flapTipY);
+    ctx.closePath();
+    ctx.fillStyle = pal.envFlap;
+    ctx.fill();
+    ctx.strokeStyle = "rgba(180, 152, 92, 0.36)";
+    ctx.lineWidth = 2 * s;
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Glossy 3D wax seal breaking at t = 0.52..0.90s
+  const sealCx = gcx;
+  const sealCy = envY + envH * 0.53;
+  if (sealBreakP < 1) {
+    const pulseScale = tSec < 0.52
+      ? 1 + Math.sin(tSec * 7.5) * 0.035
+      : 1 + sealBreakP * 0.34;
+    const sealAlpha = tSec < 0.52 ? 1 : Math.max(0, 1 - sealBreakP);
+    const sealR = 54 * s * pulseScale;
+
+    ctx.save();
+    ctx.globalAlpha = envAlpha * sealAlpha;
+    ctx.shadowColor = "rgba(0,0,0,0.34)";
+    ctx.shadowBlur = 18 * s;
+    ctx.shadowOffsetY = 8 * s;
+    const sGrad = ctx.createRadialGradient(sealCx - sealR * 0.3, sealCy - sealR * 0.32, 4 * s, sealCx, sealCy, sealR);
+    sGrad.addColorStop(0, pal.sealHighlight);
+    sGrad.addColorStop(0.62, pal.seal);
+    sGrad.addColorStop(1, pal.sealDark);
+    ctx.fillStyle = sGrad;
+    ctx.beginPath();
+    ctx.arc(sealCx, sealCy, sealR, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.globalAlpha = envAlpha * sealAlpha;
+    ctx.strokeStyle = "rgba(255, 232, 188, 0.42)";
+    ctx.lineWidth = 2 * s;
+    ctx.beginPath();
+    ctx.arc(sealCx, sealCy, sealR * 0.78, 0, Math.PI * 2);
+    ctx.stroke();
+    drawStar(ctx, sealCx, sealCy, sealR * 0.23, "hsla(44, 88%, 88%, 0.96)", 1);
+    ctx.restore();
+  }
+
+  // Radial wax-seal sparkle burst
+  for (let i = 0; i < sealSparks.length; i++) {
+    const sp = sealSparks[i];
+    const age = tSec - sp.delay;
+    if (age <= 0 || age > 0.9) continue;
+    const fade = 1 - age / 0.9;
+    const sx = sealCx + sp.vx * age;
+    const sy = sealCy + sp.vy * age + 42 * s * age * age;
+    drawStar(ctx, sx, sy, sp.r * fade, sp.gold ? pal.accent : "#fff6de", fade * envAlpha);
+  }
+
   ctx.restore();
 }
 
@@ -667,7 +957,8 @@ export async function renderStoryVideoBlob({
   presentation,
   lastRevealedWish,
   seasonalRibbonText,
-  durationMs = 5000,
+  envelopeKickerText = "",
+  durationMs = 8000,
   onProgress
 }) {
   if (typeof MediaRecorder === "undefined") {
@@ -689,12 +980,16 @@ export async function renderStoryVideoBlob({
   const layout = computeStoryLayout({ ctx, W, H, activeConfig, presentation, lastRevealedWish, seasonalRibbonText });
   const { s, gcx, gcy, gr, cardW } = layout;
 
-  // Offscreen static backdrop + cotton card layer (painted once)
-  const bgCanvas = document.createElement("canvas");
-  bgCanvas.width = W;
-  bgCanvas.height = H;
-  const bgCtx = bgCanvas.getContext("2d");
-  drawStaticBackdropAndCard(bgCtx, pal, layout, baseRng);
+  // Split offscreen cached layers: night backdrop vs cotton card paper
+  const nightBgCanvas = document.createElement("canvas");
+  nightBgCanvas.width = W;
+  nightBgCanvas.height = H;
+  drawNightBackdrop(nightBgCanvas.getContext("2d"), pal, layout);
+
+  const cardPaperCanvas = document.createElement("canvas");
+  cardPaperCanvas.width = W;
+  cardPaperCanvas.height = H;
+  drawStationeryCardPaper(cardPaperCanvas.getContext("2d"), pal, layout, baseRng);
 
   // Split globe SVG into bg / actor / fg layers once for animated video playback
   const targetSvgPx = Math.round(gr * 2);
@@ -751,19 +1046,31 @@ export async function renderStoryVideoBlob({
     };
   });
 
-  // Frost shimmer sparks when greeting reveals (0.65s..1.65s)
+  // Wax-seal radial sparkle burst when seal breaks (0.52s..1.42s)
+  const sealSparks = Array.from({ length: 26 }, () => {
+    const ang = baseRng() * Math.PI * 2;
+    const speed = (95 + baseRng() * 195) * s;
+    return {
+      vx: Math.cos(ang) * speed,
+      vy: Math.sin(ang) * speed - 35 * s,
+      r: (3.0 + baseRng() * 4.4) * s,
+      delay: 0.52 + baseRng() * 0.14,
+      gold: baseRng() > 0.35
+    };
+  });
+
+  // Frost shimmer sparks when greeting reveals (2.75s..4.40s)
   const frostSparks = Array.from({ length: 34 }, () => ({
     x: gcx + (baseRng() - 0.5) * (cardW - 140 * s),
     y: layout.greetStartY + baseRng() * (layout.greetLH * layout.greetLines.length),
     r: (2.2 + baseRng() * 3.6) * s,
     vx: (baseRng() - 0.5) * 70 * s,
     vy: (-25 - baseRng() * 55) * s,
-    delay: 0.65 + baseRng() * 0.65,
+    delay: 2.75 + baseRng() * 0.7,
     gold: baseRng() > 0.55
   }));
 
   const mimeType = pickSupportedVideoMime();
-  const ext = mimeType.startsWith("video/mp4") ? "mp4" : "webm";
   const options = { videoBitsPerSecond: 3_500_000 };
   if (mimeType) options.mimeType = mimeType;
 
@@ -811,10 +1118,10 @@ export async function renderStoryVideoBlob({
     };
 
     const drawFrame = (tSec, dt) => {
-      // 1. Static backdrop & card
-      ctx.drawImage(bgCanvas, 0, 0);
+      // 1. Night backdrop (always visible across all acts)
+      ctx.drawImage(nightBgCanvas, 0, 0);
 
-      // 2. Ambient falling snow behind & around card
+      // 2. Ambient falling snow behind envelope & card
       for (let i = 0; i < ambientFlakes.length; i++) {
         const f = ambientFlakes[i];
         const fy = (f.y + f.vy * tSec) % (H + 24 * s) - 12 * s;
@@ -827,324 +1134,355 @@ export async function renderStoryVideoBlob({
       }
       ctx.globalAlpha = 1;
 
-      // 3. Globe wobble (0.15s .. 1.35s)
-      let wobbleRad = 0;
-      let turbulence = 0.22;
-      if (tSec >= 0.12 && tSec <= 1.55) {
-        const wt = tSec - 0.12;
-        wobbleRad = Math.sin(wt * 26) * Math.exp(-wt * 2.7) * 0.088;
-        turbulence = 0.25 + Math.exp(-wt * 1.45) * 1.25;
+      // Act 1: Wax-sealed envelope opening (0.00s .. 2.38s)
+      if (tSec < 2.38) {
+        drawEnvelopeOpening(ctx, pal, layout, {
+          activeConfig,
+          presentation,
+          envelopeKickerText,
+          tSec,
+          sealSparks
+        });
       }
 
-      ctx.save();
-      ctx.translate(gcx, layout.baseY + layout.baseH * 0.65);
-      ctx.rotate(wobbleRad);
-      ctx.translate(-gcx, -(layout.baseY + layout.baseH * 0.65));
+      // Acts 2 & 3: Stationery card entrance, animated globe, frost melt & text reveal (1.62s .. 8.00s)
+      if (tSec >= 1.62) {
+        const cardEnter = easeOutCubic((tSec - 1.62) / 0.76);
+        const cardScale = 0.86 + 0.14 * cardEnter;
 
-      // Globe drop shadow + sky gradient
-      ctx.save();
-      ctx.shadowColor = "rgba(0,0,0,0.28)";
-      ctx.shadowBlur = 24 * s;
-      ctx.shadowOffsetY = 12 * s;
-      ctx.beginPath();
-      ctx.arc(gcx, gcy, gr, 0, Math.PI * 2);
-      ctx.fillStyle = skyGrad;
-      ctx.fill();
-      ctx.restore();
-
-      // Update & draw animated globe layers + FX + swirling snow inside dome
-      const videoMagic = Math.min(1, Math.max(0.18, (tSec - 0.12) / 0.45));
-      videoMotionPhase += dt * getGlobeMotionSpeed(presentation.globe.id, videoMagic);
-      const actorTf = computeGlobeActorTransform(presentation.globe.id, {
-        tSec,
-        motionPhase: videoMotionPhase,
-        magicLevel: videoMagic
-      });
-      const imgOriginX = gcx - gr;
-      const imgOriginY = gcy - gr;
-      const imgSize = gr * 2;
-
-      ctx.save();
-      ctx.beginPath();
-      ctx.arc(gcx, gcy, gr - 2 * s, 0, Math.PI * 2);
-      ctx.clip();
-
-      if (bgImg) {
-        ctx.drawImage(bgImg, imgOriginX, imgOriginY, imgSize, imgSize);
-      }
-      if (actorImg) {
         ctx.save();
-        ctx.globalAlpha = Math.max(0, Math.min(1, actorTf.opacity));
-        ctx.translate(imgOriginX, imgOriginY);
-        ctx.scale(viewScale, viewScale);
-        if (Math.abs(actorTf.tx) > 0.001 || Math.abs(actorTf.ty) > 0.001) {
-          ctx.translate(actorTf.tx, actorTf.ty);
-        }
-        const hasRot = Math.abs(actorTf.rotateDeg) > 0.001;
-        const hasScale = Math.abs(actorTf.scaleX - 1) > 0.001 || Math.abs(actorTf.scaleY - 1) > 0.001;
-        if (hasRot || hasScale) {
-          ctx.translate(actorTf.pivotX, actorTf.pivotY);
-          if (hasRot) ctx.rotate((actorTf.rotateDeg * Math.PI) / 180);
-          if (hasScale) ctx.scale(actorTf.scaleX, actorTf.scaleY);
-          ctx.translate(-actorTf.pivotX, -actorTf.pivotY);
-        }
-        ctx.drawImage(actorImg, 0, 0, 220, 220);
-        ctx.restore();
-      }
-      if (fgImg) {
-        ctx.drawImage(fgImg, imgOriginX, imgOriginY, imgSize, imgSize);
-      }
+        ctx.globalAlpha = cardEnter;
+        ctx.translate(gcx, H / 2);
+        ctx.scale(cardScale, cardScale);
+        ctx.translate(-gcx, -H / 2 + (1 - cardEnter) * 70 * s);
 
-      drawGlobeSceneFx(ctx, presentation.globe.id, {
-        tSec,
-        motionPhase: videoMotionPhase,
-        magicLevel: videoMagic,
-        actorTx: actorTf.tx,
-        actorTy: actorTf.ty,
-        originX: imgOriginX,
-        originY: imgOriginY,
-        scale: viewScale,
-        goldColor
-      });
+        ctx.drawImage(cardPaperCanvas, 0, 0);
 
-      const swMax = gr - 5 * s;
-      for (let i = 0; i < globeParticles.length; i++) {
-        const p = globeParticles[i];
-        if (turbulence > 0.35) {
-          const swirl = turbulence * 125 * s;
-          p.vx += (-p.y / gr) * swirl * dt;
-          p.vy += (p.x / gr) * swirl * 0.65 * dt - 32 * turbulence * s * dt;
-        }
-        p.vx += Math.sin(tSec * 2.2 + p.phase) * 24 * s * dt;
-        p.vy += (snowStyle.gravity + p.r * 5) * s * dt;
-        const drag = Math.pow(0.975, dt * 60);
-        p.vx *= drag;
-        p.vy *= drag;
-        p.x += p.vx * dt;
-        p.y += p.vy * dt;
-
-        const dist = Math.hypot(p.x, p.y);
-        if (dist > swMax) {
-          const nx = p.x / dist;
-          const ny = p.y / dist;
-          p.x = nx * swMax;
-          p.y = ny * swMax;
-          const dot = p.vx * nx + p.vy * ny;
-          p.vx -= 1.3 * dot * nx;
-          p.vy -= 1.3 * dot * ny;
+        // 3. Globe wobble (2.32s .. 3.75s)
+        let wobbleRad = 0;
+        let turbulence = 0.22;
+        if (tSec >= 2.32 && tSec <= 3.75) {
+          const wt = tSec - 2.32;
+          wobbleRad = Math.sin(wt * 26) * Math.exp(-wt * 2.7) * 0.088;
+          turbulence = 0.25 + Math.exp(-wt * 1.45) * 1.25;
         }
 
-        const px = gcx + p.x;
-        const py = gcy + p.y;
-        const twinkle = snowStyle.id === "aurora"
-          ? 0.55 + 0.45 * Math.sin(tSec * 4 + p.phase)
-          : 1;
-        if (p.isStar) {
-          drawStar(ctx, px, py, p.r, p.color, p.alpha * twinkle);
-        } else if (p.isSoft) {
-          ctx.beginPath();
-          ctx.arc(px, py, p.r * 1.15, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = p.alpha * 0.42;
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(px, py, p.r * 0.56, 0, Math.PI * 2);
-          ctx.globalAlpha = p.alpha;
-          ctx.fill();
-        } else {
-          ctx.beginPath();
-          ctx.arc(px, py, p.r, 0, Math.PI * 2);
-          ctx.fillStyle = p.color;
-          ctx.globalAlpha = p.alpha * twinkle;
-          ctx.fill();
-        }
-      }
-      ctx.globalAlpha = 1;
-
-      // Specular glass sheen + gentle sweep during shake
-      const sheenShift = Math.sin(tSec * 1.4) * gr * 0.14;
-      const specGrad = ctx.createRadialGradient(
-        gcx - gr * 0.34 + sheenShift,
-        gcy - gr * 0.5,
-        8 * s,
-        gcx - gr * 0.34 + sheenShift,
-        gcy - gr * 0.5,
-        gr * 0.8
-      );
-      specGrad.addColorStop(0, "rgba(255,255,255,0.36)");
-      specGrad.addColorStop(0.45, "rgba(255,255,255,0.08)");
-      specGrad.addColorStop(1, "rgba(255,255,255,0)");
-      ctx.fillStyle = specGrad;
-      ctx.fillRect(gcx - gr, gcy - gr, gr * 2, gr * 2);
-      ctx.restore();
-
-      ctx.beginPath();
-      ctx.arc(gcx, gcy, gr, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(232, 214, 172, 0.6)";
-      ctx.lineWidth = 2.8 * s;
-      ctx.stroke();
-
-      drawGlobePedestal(ctx, layout, presentation);
-      ctx.restore();
-
-      // 4. Scene caption
-      const capA = easeOutCubic((tSec - 0.15) / 0.55);
-      if (layout.sceneCaption && capA > 0) {
         ctx.save();
-        ctx.globalAlpha = capA;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillStyle = pal.accentStrong;
-        ctx.font = `600 ${17 * s}px ${UI_FONT}`;
-        setLetterSpacing(ctx, `${2.6 * s}px`);
-        ctx.fillText(layout.sceneCaption, gcx, layout.captionY);
-        setLetterSpacing(ctx, "0px");
+        ctx.translate(gcx, layout.baseY + layout.baseH * 0.65);
+        ctx.rotate(wobbleRad);
+        ctx.translate(-gcx, -(layout.baseY + layout.baseH * 0.65));
+
+        // Globe drop shadow + sky gradient
+        ctx.save();
+        ctx.shadowColor = "rgba(0,0,0,0.28)";
+        ctx.shadowBlur = 24 * s;
+        ctx.shadowOffsetY = 12 * s;
+        ctx.beginPath();
+        ctx.arc(gcx, gcy, gr, 0, Math.PI * 2);
+        ctx.fillStyle = skyGrad;
+        ctx.fill();
         ctx.restore();
-      }
 
-      // 5. Greeting reveal with dissolving frost veil (0.65s..1.65s)
-      ctx.save();
-      ctx.fillStyle = pal.ink;
-      ctx.textAlign = "center";
-      ctx.textBaseline = "top";
-      ctx.font = `600 ${layout.greetSize}px ${DISPLAY_FONT}`;
-      layout.greetLines.forEach((line, idx) => {
-        ctx.fillText(line, gcx, layout.greetStartY + idx * layout.greetLH);
-      });
-      ctx.restore();
+        // Update & draw animated globe layers + FX + swirling snow inside dome
+        const videoMagic = tSec < 2.25 ? 0.12 : Math.min(1, 0.18 + (tSec - 2.25) / 0.55);
+        videoMotionPhase += dt * getGlobeMotionSpeed(presentation.globe.id, videoMagic);
+        const actorTf = computeGlobeActorTransform(presentation.globe.id, {
+          tSec,
+          motionPhase: videoMotionPhase,
+          magicLevel: videoMagic
+        });
+        const imgOriginX = gcx - gr;
+        const imgOriginY = gcy - gr;
+        const imgSize = gr * 2;
 
-      if (tSec < 1.65) {
-        const wipeP = easeOutCubic((tSec - 0.55) / 1.05);
-        const veilAlpha = Math.max(0, 1 - wipeP);
-        if (veilAlpha > 0.01) {
-          const boxW = cardW - 110 * s;
-          const boxH = layout.greetLines.length * layout.greetLH + 28 * s;
-          const boxX = gcx - boxW / 2;
-          const boxY = layout.greetStartY - 14 * s;
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(gcx, gcy, gr - 2 * s, 0, Math.PI * 2);
+        ctx.clip();
+
+        if (bgImg) {
+          ctx.drawImage(bgImg, imgOriginX, imgOriginY, imgSize, imgSize);
+        }
+        if (actorImg) {
           ctx.save();
-          ctx.globalAlpha = veilAlpha * 0.94;
-          drawRoundedRect(ctx, boxX + boxW * wipeP * 0.45, boxY, boxW * (1 - wipeP * 0.45), boxH, 16 * s);
-          const fGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
-          fGrad.addColorStop(0, pal.frostTint);
-          fGrad.addColorStop(0.55, pal.frostDeep);
-          fGrad.addColorStop(1, pal.frostTint);
-          ctx.fillStyle = fGrad;
-          ctx.fill();
+          ctx.globalAlpha = cardEnter * Math.max(0, Math.min(1, actorTf.opacity));
+          ctx.translate(imgOriginX, imgOriginY);
+          ctx.scale(viewScale, viewScale);
+          if (Math.abs(actorTf.tx) > 0.001 || Math.abs(actorTf.ty) > 0.001) {
+            ctx.translate(actorTf.tx, actorTf.ty);
+          }
+          const hasRot = Math.abs(actorTf.rotateDeg) > 0.001;
+          const hasScale = Math.abs(actorTf.scaleX - 1) > 0.001 || Math.abs(actorTf.scaleY - 1) > 0.001;
+          if (hasRot || hasScale) {
+            ctx.translate(actorTf.pivotX, actorTf.pivotY);
+            if (hasRot) ctx.rotate((actorTf.rotateDeg * Math.PI) / 180);
+            if (hasScale) ctx.scale(actorTf.scaleX, actorTf.scaleY);
+            ctx.translate(-actorTf.pivotX, -actorTf.pivotY);
+          }
+          ctx.drawImage(actorImg, 0, 0, 220, 220);
           ctx.restore();
         }
-      }
+        if (fgImg) {
+          ctx.drawImage(fgImg, imgOriginX, imgOriginY, imgSize, imgSize);
+        }
 
-      // Crystalline sparks during frost melt
-      for (let i = 0; i < frostSparks.length; i++) {
-        const sp = frostSparks[i];
-        const age = tSec - sp.delay;
-        if (age <= 0 || age > 0.95) continue;
-        const fade = 1 - age / 0.95;
-        drawStar(ctx, sp.x + sp.vx * age, sp.y + sp.vy * age, sp.r * fade, sp.gold ? pal.accent : "#ffffff", fade * 0.95);
-      }
+        if (cardEnter > 0.14) {
+          ctx.save();
+          drawGlobeSceneFx(ctx, presentation.globe.id, {
+            tSec,
+            motionPhase: videoMotionPhase,
+            magicLevel: videoMagic,
+            actorTx: actorTf.tx,
+            actorTy: actorTf.ty,
+            originX: imgOriginX,
+            originY: imgOriginY,
+            scale: viewScale,
+            goldColor
+          });
+          ctx.restore();
+        }
 
-      // 6. Staggered wish + divider + message + note + signature
-      const wishP = easeOutCubic((tSec - 0.95) / 0.6);
-      if (wishP > 0) {
-        ctx.save();
-        ctx.globalAlpha = wishP;
-        ctx.translate(0, (1 - wishP) * 14 * s);
-        ctx.fillStyle = pal.inkMuted;
-        ctx.textAlign = "center";
-        ctx.textBaseline = "top";
-        ctx.font = `italic ${30 * s}px ${DISPLAY_FONT}`;
-        layout.wishLines.forEach((line, idx) => {
-          ctx.fillText(line, gcx, layout.wishStartY + idx * layout.wishLH);
-        });
+        const swMax = gr - 5 * s;
+        for (let i = 0; i < globeParticles.length; i++) {
+          const p = globeParticles[i];
+          if (turbulence > 0.35) {
+            const swirl = turbulence * 125 * s;
+            p.vx += (-p.y / gr) * swirl * dt;
+            p.vy += (p.x / gr) * swirl * 0.65 * dt - 32 * turbulence * s * dt;
+          }
+          p.vx += Math.sin(tSec * 2.2 + p.phase) * 24 * s * dt;
+          p.vy += (snowStyle.gravity + p.r * 5) * s * dt;
+          const drag = Math.pow(0.975, dt * 60);
+          p.vx *= drag;
+          p.vy *= drag;
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+
+          const dist = Math.hypot(p.x, p.y);
+          if (dist > swMax) {
+            const nx = p.x / dist;
+            const ny = p.y / dist;
+            p.x = nx * swMax;
+            p.y = ny * swMax;
+            const dot = p.vx * nx + p.vy * ny;
+            p.vx -= 1.3 * dot * nx;
+            p.vy -= 1.3 * dot * ny;
+          }
+
+          const px = gcx + p.x;
+          const py = gcy + p.y;
+          const twinkle = snowStyle.id === "aurora"
+            ? 0.55 + 0.45 * Math.sin(tSec * 4 + p.phase)
+            : 1;
+          if (p.isStar) {
+            drawStar(ctx, px, py, p.r, p.color, cardEnter * p.alpha * twinkle);
+          } else if (p.isSoft) {
+            ctx.beginPath();
+            ctx.arc(px, py, p.r * 1.15, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = cardEnter * p.alpha * 0.42;
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(px, py, p.r * 0.56, 0, Math.PI * 2);
+            ctx.globalAlpha = cardEnter * p.alpha;
+            ctx.fill();
+          } else {
+            ctx.beginPath();
+            ctx.arc(px, py, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = p.color;
+            ctx.globalAlpha = cardEnter * p.alpha * twinkle;
+            ctx.fill();
+          }
+        }
+        ctx.globalAlpha = cardEnter;
+
+        // Specular glass sheen + gentle sweep
+        const sheenShift = Math.sin(tSec * 1.4) * gr * 0.14;
+        const specGrad = ctx.createRadialGradient(
+          gcx - gr * 0.34 + sheenShift,
+          gcy - gr * 0.5,
+          8 * s,
+          gcx - gr * 0.34 + sheenShift,
+          gcy - gr * 0.5,
+          gr * 0.8
+        );
+        specGrad.addColorStop(0, "rgba(255,255,255,0.36)");
+        specGrad.addColorStop(0.45, "rgba(255,255,255,0.08)");
+        specGrad.addColorStop(1, "rgba(255,255,255,0)");
+        ctx.fillStyle = specGrad;
+        ctx.fillRect(gcx - gr, gcy - gr, gr * 2, gr * 2);
         ctx.restore();
-      }
 
-      const divP = easeOutCubic((tSec - 1.15) / 0.5);
-      if (divP > 0) {
-        ctx.save();
-        ctx.globalAlpha = divP;
-        const half = 140 * s * divP;
-        ctx.strokeStyle = pal.accentLine;
-        ctx.lineWidth = 2 * s;
         ctx.beginPath();
-        ctx.moveTo(gcx - half, layout.dividerY);
-        ctx.lineTo(gcx - 24 * s, layout.dividerY);
-        ctx.moveTo(gcx + 24 * s, layout.dividerY);
-        ctx.lineTo(gcx + half, layout.dividerY);
+        ctx.arc(gcx, gcy, gr, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(232, 214, 172, 0.6)";
+        ctx.lineWidth = 2.8 * s;
         ctx.stroke();
-        drawStar(ctx, gcx, layout.dividerY, 8 * s * (0.6 + 0.4 * divP), pal.accentStrong, 0.92);
-        ctx.restore();
-      }
 
-      const bodyP = easeOutCubic((tSec - 1.35) / 0.65);
-      if (bodyP > 0) {
+        drawGlobePedestal(ctx, layout, presentation);
+        ctx.restore();
+
+        // 4. Scene caption
+        const capA = easeOutCubic((tSec - 2.3) / 0.55);
+        if (layout.sceneCaption && capA > 0) {
+          ctx.save();
+          ctx.globalAlpha = cardEnter * capA;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillStyle = pal.accentStrong;
+          ctx.font = `600 ${17 * s}px ${UI_FONT}`;
+          setLetterSpacing(ctx, `${2.6 * s}px`);
+          ctx.fillText(layout.sceneCaption, gcx, layout.captionY);
+          setLetterSpacing(ctx, "0px");
+          ctx.restore();
+        }
+
+        // 5. Greeting reveal with dissolving frost veil (2.70s .. 3.85s)
         ctx.save();
-        ctx.globalAlpha = bodyP;
-        ctx.translate(0, (1 - bodyP) * 16 * s);
         ctx.fillStyle = pal.ink;
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
-        ctx.font = `400 ${layout.bodyFontSize}px ${DISPLAY_FONT}`;
-        layout.bodyLines.forEach((line, idx) => {
-          ctx.fillText(line, gcx, layout.bodyStartY + idx * layout.bodyLH);
+        ctx.font = `600 ${layout.greetSize}px ${DISPLAY_FONT}`;
+        layout.greetLines.forEach((line, idx) => {
+          ctx.fillText(line, gcx, layout.greetStartY + idx * layout.greetLH);
         });
         ctx.restore();
-      }
 
-      const noteP = easeOutCubic((tSec - 1.6) / 0.6);
-      if (layout.noteLines.length > 0 && noteP > 0) {
-        ctx.save();
-        ctx.globalAlpha = noteP;
-        ctx.translate(0, (1 - noteP) * 14 * s);
-        const boxW = cardW - 160 * s;
-        const boxX = gcx - boxW / 2;
-        drawRoundedRect(ctx, boxX, layout.noteTopY, boxW, layout.noteBoxH, 16 * s);
-        ctx.fillStyle = "rgba(255,255,255,0.48)";
-        ctx.fill();
-        ctx.fillStyle = pal.accentStrong;
-        ctx.fillRect(boxX, layout.noteTopY, 6 * s, layout.noteBoxH);
+        if (tSec < 3.85) {
+          const wipeP = easeOutCubic((tSec - 2.7) / 1.05);
+          const veilAlpha = Math.max(0, 1 - wipeP);
+          if (veilAlpha > 0.01) {
+            const boxW = cardW - 110 * s;
+            const boxH = layout.greetLines.length * layout.greetLH + 28 * s;
+            const boxX = gcx - boxW / 2;
+            const boxY = layout.greetStartY - 14 * s;
+            ctx.save();
+            ctx.globalAlpha = cardEnter * veilAlpha * 0.94;
+            drawRoundedRect(ctx, boxX + boxW * wipeP * 0.45, boxY, boxW * (1 - wipeP * 0.45), boxH, 16 * s);
+            const fGrad = ctx.createLinearGradient(boxX, boxY, boxX + boxW, boxY + boxH);
+            fGrad.addColorStop(0, pal.frostTint);
+            fGrad.addColorStop(0.55, pal.frostDeep);
+            fGrad.addColorStop(1, pal.frostTint);
+            ctx.fillStyle = fGrad;
+            ctx.fill();
+            ctx.restore();
+          }
+        }
 
-        ctx.fillStyle = pal.ink;
-        ctx.textAlign = "left";
-        ctx.textBaseline = "top";
-        ctx.font = `italic ${layout.noteFontSize}px ${DISPLAY_FONT}`;
-        layout.noteLines.forEach((line, idx) => {
-          ctx.fillText(line, boxX + 26 * s, layout.noteTopY + 18 * s + idx * layout.noteLH);
-        });
+        // Crystalline sparks during frost melt
+        for (let i = 0; i < frostSparks.length; i++) {
+          const sp = frostSparks[i];
+          const age = tSec - sp.delay;
+          if (age <= 0 || age > 0.95) continue;
+          const fade = 1 - age / 0.95;
+          drawStar(ctx, sp.x + sp.vx * age, sp.y + sp.vy * age, sp.r * fade, sp.gold ? pal.accent : "#ffffff", cardEnter * fade * 0.95);
+        }
+
+        // 6. Staggered wish + divider + message + note + signature (~3.4s reading hold after 4.65s)
+        const wishP = easeOutCubic((tSec - 3.15) / 0.6);
+        if (wishP > 0) {
+          ctx.save();
+          ctx.globalAlpha = cardEnter * wishP;
+          ctx.translate(0, (1 - wishP) * 14 * s);
+          ctx.fillStyle = pal.inkMuted;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.font = `italic ${30 * s}px ${DISPLAY_FONT}`;
+          layout.wishLines.forEach((line, idx) => {
+            ctx.fillText(line, gcx, layout.wishStartY + idx * layout.wishLH);
+          });
+          ctx.restore();
+        }
+
+        const divP = easeOutCubic((tSec - 3.4) / 0.5);
+        if (divP > 0) {
+          ctx.save();
+          ctx.globalAlpha = cardEnter * divP;
+          const half = 140 * s * divP;
+          ctx.strokeStyle = pal.accentLine;
+          ctx.lineWidth = 2 * s;
+          ctx.beginPath();
+          ctx.moveTo(gcx - half, layout.dividerY);
+          ctx.lineTo(gcx - 24 * s, layout.dividerY);
+          ctx.moveTo(gcx + 24 * s, layout.dividerY);
+          ctx.lineTo(gcx + half, layout.dividerY);
+          ctx.stroke();
+          drawStar(ctx, gcx, layout.dividerY, 8 * s * (0.6 + 0.4 * divP), pal.accentStrong, cardEnter * 0.92);
+          ctx.restore();
+        }
+
+        const bodyP = easeOutCubic((tSec - 3.6) / 0.65);
+        if (bodyP > 0) {
+          ctx.save();
+          ctx.globalAlpha = cardEnter * bodyP;
+          ctx.translate(0, (1 - bodyP) * 16 * s);
+          ctx.fillStyle = pal.ink;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.font = `400 ${layout.bodyFontSize}px ${DISPLAY_FONT}`;
+          layout.bodyLines.forEach((line, idx) => {
+            ctx.fillText(line, gcx, layout.bodyStartY + idx * layout.bodyLH);
+          });
+          ctx.restore();
+        }
+
+        const noteP = easeOutCubic((tSec - 3.85) / 0.6);
+        if (layout.noteLines.length > 0 && noteP > 0) {
+          ctx.save();
+          ctx.globalAlpha = cardEnter * noteP;
+          ctx.translate(0, (1 - noteP) * 14 * s);
+          const boxW = cardW - 160 * s;
+          const boxX = gcx - boxW / 2;
+          drawRoundedRect(ctx, boxX, layout.noteTopY, boxW, layout.noteBoxH, 16 * s);
+          ctx.fillStyle = "rgba(255,255,255,0.48)";
+          ctx.fill();
+          ctx.fillStyle = pal.accentStrong;
+          ctx.fillRect(boxX, layout.noteTopY, 6 * s, layout.noteBoxH);
+
+          ctx.fillStyle = pal.ink;
+          ctx.textAlign = "left";
+          ctx.textBaseline = "top";
+          ctx.font = `italic ${layout.noteFontSize}px ${DISPLAY_FONT}`;
+          layout.noteLines.forEach((line, idx) => {
+            ctx.fillText(line, boxX + 26 * s, layout.noteTopY + 18 * s + idx * layout.noteLH);
+          });
+          ctx.restore();
+        }
+
+        const sigP = easeOutCubic((tSec - 4.05) / 0.6);
+        if (layout.sender && sigP > 0) {
+          ctx.save();
+          ctx.globalAlpha = cardEnter * sigP;
+          ctx.translate(0, (1 - sigP) * 12 * s);
+          ctx.strokeStyle = "rgba(180, 152, 92, 0.34)";
+          ctx.lineWidth = 1.6 * s;
+          ctx.beginPath();
+          ctx.moveTo(gcx - 160 * s, layout.sigTopY);
+          ctx.lineTo(gcx + 160 * s, layout.sigTopY);
+          ctx.stroke();
+
+          ctx.textAlign = "center";
+          ctx.textBaseline = "top";
+          ctx.fillStyle = pal.inkMuted;
+          ctx.font = `500 ${18 * s}px ${UI_FONT}`;
+          setLetterSpacing(ctx, `${3 * s}px`);
+          ctx.fillText("CON CARIÑO,", gcx, layout.sigTopY + 26 * s);
+          setLetterSpacing(ctx, "0px");
+
+          ctx.fillStyle = pal.ink;
+          ctx.font = `italic ${44 * s}px ${DISPLAY_FONT}`;
+          ctx.fillText(layout.sender, gcx, layout.sigTopY + 60 * s);
+          ctx.restore();
+        }
+
+        // Gentle decorative corner star twinkle after reveal
+        if (tSec > 4.45) {
+          const tw = 0.35 + 0.55 * Math.abs(Math.sin(tSec * 2.2));
+          drawStar(ctx, layout.cardX + 46 * s, layout.cardY + 46 * s, 5.5 * s, pal.accentStrong, tw * 0.7);
+          drawStar(ctx, layout.cardX + layout.cardW - 46 * s, layout.cardY + 46 * s, 5.5 * s, pal.accentStrong, (1 - tw * 0.5) * 0.7);
+        }
+
         ctx.restore();
-      }
-
-      const sigP = easeOutCubic((tSec - 1.8) / 0.6);
-      if (layout.sender && sigP > 0) {
-        ctx.save();
-        ctx.globalAlpha = sigP;
-        ctx.translate(0, (1 - sigP) * 12 * s);
-        ctx.strokeStyle = "rgba(180, 152, 92, 0.34)";
-        ctx.lineWidth = 1.6 * s;
-        ctx.beginPath();
-        ctx.moveTo(gcx - 160 * s, layout.sigTopY);
-        ctx.lineTo(gcx + 160 * s, layout.sigTopY);
-        ctx.stroke();
-
-        ctx.textAlign = "center";
-        ctx.textBaseline = "top";
-        ctx.fillStyle = pal.inkMuted;
-        ctx.font = `500 ${18 * s}px ${UI_FONT}`;
-        setLetterSpacing(ctx, `${3 * s}px`);
-        ctx.fillText("CON CARIÑO,", gcx, layout.sigTopY + 26 * s);
-        setLetterSpacing(ctx, "0px");
-
-        ctx.fillStyle = pal.ink;
-        ctx.font = `italic ${44 * s}px ${DISPLAY_FONT}`;
-        ctx.fillText(layout.sender, gcx, layout.sigTopY + 60 * s);
-        ctx.restore();
-      }
-
-      // Gentle decorative corner star twinkle after reveal
-      if (tSec > 2.2) {
-        const tw = 0.35 + 0.55 * Math.abs(Math.sin(tSec * 2.2));
-        drawStar(ctx, layout.cardX + 46 * s, layout.cardY + 46 * s, 5.5 * s, pal.accentStrong, tw * 0.7);
-        drawStar(ctx, layout.cardX + layout.cardW - 46 * s, layout.cardY + 46 * s, 5.5 * s, pal.accentStrong, (1 - tw * 0.5) * 0.7);
       }
     };
 
