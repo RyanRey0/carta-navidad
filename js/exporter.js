@@ -6,6 +6,12 @@
    ========================================================================== */
 
 import { SNOW_STYLES, WISHES, hashString, mulberry32 } from "./catalog.js";
+import {
+  splitGlobeSvgLayers,
+  getGlobeMotionSpeed,
+  computeGlobeActorTransform,
+  drawGlobeSceneFx
+} from "./globe-anim.js";
 
 const DISPLAY_FONT = '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
 const UI_FONT = '"Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -690,30 +696,24 @@ export async function renderStoryVideoBlob({
   const bgCtx = bgCanvas.getContext("2d");
   drawStaticBackdropAndCard(bgCtx, pal, layout, baseRng);
 
-  // Offscreen rasterized globe scene + sky backdrop (painted once)
-  const globeSize = Math.ceil(gr * 2 + 8);
-  const globeLayer = document.createElement("canvas");
-  globeLayer.width = globeSize;
-  globeLayer.height = globeSize;
-  const glCtx = globeLayer.getContext("2d");
-  const glc = globeSize / 2;
-  glCtx.beginPath();
-  glCtx.arc(glc, glc, gr, 0, Math.PI * 2);
-  const skyGrad = glCtx.createRadialGradient(glc, glc - gr * 0.45, 16 * s, glc, glc, gr);
+  // Split globe SVG into bg / actor / fg layers once for animated video playback
+  const targetSvgPx = Math.round(gr * 2);
+  const split = splitGlobeSvgLayers(presentation.globe.sceneSvg);
+  const loadOptSvg = async (markup) => {
+    if (!markup) return null;
+    try { return await loadInlineSvgImage(markup, targetSvgPx); } catch (err) { return null; }
+  };
+  let bgImg = await loadOptSvg(split.bgSvg);
+  let actorImg = await loadOptSvg(split.actorSvg);
+  let fgImg = await loadOptSvg(split.fgSvg);
+  if (!bgImg && !actorImg && !fgImg) {
+    bgImg = await loadOptSvg(presentation.globe.sceneSvg);
+  }
+  const skyGrad = ctx.createRadialGradient(gcx, gcy - gr * 0.45, 16 * s, gcx, gcy, gr);
   skyGrad.addColorStop(0, pal.globeSkyBottom);
   skyGrad.addColorStop(1, pal.globeSkyTop);
-  glCtx.fillStyle = skyGrad;
-  glCtx.fill();
-
-  glCtx.save();
-  glCtx.beginPath();
-  glCtx.arc(glc, glc, gr - 1.5 * s, 0, Math.PI * 2);
-  glCtx.clip();
-  try {
-    const svgImg = await loadInlineSvgImage(presentation.globe.sceneSvg, Math.round(gr * 2));
-    glCtx.drawImage(svgImg, glc - gr, glc - gr, gr * 2, gr * 2);
-  } catch (err) {}
-  glCtx.restore();
+  const viewScale = (gr * 2) / 220;
+  let videoMotionPhase = 0;
 
   // Ambient snowflakes state
   const ambientFlakes = Array.from({ length: 78 }, (_, i) => ({
@@ -841,24 +841,71 @@ export async function renderStoryVideoBlob({
       ctx.rotate(wobbleRad);
       ctx.translate(-gcx, -(layout.baseY + layout.baseH * 0.65));
 
-      // Globe drop shadow + rasterized SVG scene
+      // Globe drop shadow + sky gradient
       ctx.save();
       ctx.shadowColor = "rgba(0,0,0,0.28)";
       ctx.shadowBlur = 24 * s;
       ctx.shadowOffsetY = 12 * s;
       ctx.beginPath();
       ctx.arc(gcx, gcy, gr, 0, Math.PI * 2);
-      ctx.fillStyle = pal.globeSkyTop;
+      ctx.fillStyle = skyGrad;
       ctx.fill();
       ctx.restore();
 
-      ctx.drawImage(globeLayer, gcx - glc, gcy - glc);
+      // Update & draw animated globe layers + FX + swirling snow inside dome
+      const videoMagic = Math.min(1, Math.max(0.18, (tSec - 0.12) / 0.45));
+      videoMotionPhase += dt * getGlobeMotionSpeed(presentation.globe.id, videoMagic);
+      const actorTf = computeGlobeActorTransform(presentation.globe.id, {
+        tSec,
+        motionPhase: videoMotionPhase,
+        magicLevel: videoMagic
+      });
+      const imgOriginX = gcx - gr;
+      const imgOriginY = gcy - gr;
+      const imgSize = gr * 2;
 
-      // Update & draw swirling snow inside globe dome
       ctx.save();
       ctx.beginPath();
       ctx.arc(gcx, gcy, gr - 2 * s, 0, Math.PI * 2);
       ctx.clip();
+
+      if (bgImg) {
+        ctx.drawImage(bgImg, imgOriginX, imgOriginY, imgSize, imgSize);
+      }
+      if (actorImg) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, actorTf.opacity));
+        ctx.translate(imgOriginX, imgOriginY);
+        ctx.scale(viewScale, viewScale);
+        if (Math.abs(actorTf.tx) > 0.001 || Math.abs(actorTf.ty) > 0.001) {
+          ctx.translate(actorTf.tx, actorTf.ty);
+        }
+        const hasRot = Math.abs(actorTf.rotateDeg) > 0.001;
+        const hasScale = Math.abs(actorTf.scaleX - 1) > 0.001 || Math.abs(actorTf.scaleY - 1) > 0.001;
+        if (hasRot || hasScale) {
+          ctx.translate(actorTf.pivotX, actorTf.pivotY);
+          if (hasRot) ctx.rotate((actorTf.rotateDeg * Math.PI) / 180);
+          if (hasScale) ctx.scale(actorTf.scaleX, actorTf.scaleY);
+          ctx.translate(-actorTf.pivotX, -actorTf.pivotY);
+        }
+        ctx.drawImage(actorImg, 0, 0, 220, 220);
+        ctx.restore();
+      }
+      if (fgImg) {
+        ctx.drawImage(fgImg, imgOriginX, imgOriginY, imgSize, imgSize);
+      }
+
+      drawGlobeSceneFx(ctx, presentation.globe.id, {
+        tSec,
+        motionPhase: videoMotionPhase,
+        magicLevel: videoMagic,
+        actorTx: actorTf.tx,
+        actorTy: actorTf.ty,
+        originX: imgOriginX,
+        originY: imgOriginY,
+        scale: viewScale,
+        goldColor
+      });
 
       const swMax = gr - 5 * s;
       for (let i = 0; i < globeParticles.length; i++) {

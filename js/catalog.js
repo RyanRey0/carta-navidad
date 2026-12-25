@@ -77,7 +77,9 @@ export const GLOBE_SCENES = [
         <path d="M114 156 L142 74 Q154 46 164 60 L196 156 Z" fill="hsl(166, 32%, 21%)"/>
         <path d="M142 74 Q154 46 164 60 L172 90 L158 84 L151 94 L144 86 Z" fill="hsl(204, 38%, 92%)" opacity="0.82"/>
         <path d="M153 60 L166 146 L192 146 L164 60 Z" fill="hsl(164, 36%, 15%)" opacity="0.5"/>
-        <rect x="0" y="96" width="220" height="30" fill="url(#mpMist)"/>
+        <g data-anim-role="actor">
+          <rect x="0" y="96" width="220" height="30" fill="url(#mpMist)"/>
+        </g>
         <path d="M-10 144 Q46 126 112 138 Q166 148 230 134 L230 225 L-10 225 Z" fill="hsl(154, 34%, 25%)"/>
         <path d="M12 152 Q66 136 126 148 Q174 156 226 146 L226 160 L12 164 Z" fill="hsl(152, 32%, 30%)"/>
         <path d="M18 150 Q68 136 126 147" fill="none" stroke="hsl(36, 26%, 72%)" stroke-width="2.2"/>
@@ -149,13 +151,15 @@ export const GLOBE_SCENES = [
           <line x1="54" y1="74" x2="82" y2="74" stroke="hsl(40, 50%, 96%)" stroke-width="1.8"/>
           <line x1="138" y1="74" x2="166" y2="74" stroke="hsl(40, 50%, 96%)" stroke-width="1.8"/>
         </g>
-        <path d="M32 134 Q60 144 84 134 M136 134 Q162 144 188 134" fill="none" stroke="hsl(42, 92%, 74%)" stroke-width="1.4" stroke-dasharray="2 3"/>
-        <polygon points="100,166 110,140 120,166" fill="hsl(154, 48%, 22%)"/>
-        <polygon points="103,154 110,134 117,154" fill="hsl(154, 48%, 27%)"/>
-        <circle cx="110" cy="132" r="2.6" fill="hsl(44, 96%, 76%)"/>
-        <circle cx="107" cy="148" r="1.5" fill="hsl(4, 72%, 56%)"/>
-        <circle cx="113" cy="154" r="1.5" fill="hsl(44, 92%, 74%)"/>
-        <circle cx="105" cy="160" r="1.5" fill="hsl(44, 92%, 74%)"/>
+        <g data-anim-role="actor">
+          <path d="M32 134 Q60 144 84 134 M136 134 Q162 144 188 134" fill="none" stroke="hsl(42, 92%, 74%)" stroke-width="1.4" stroke-dasharray="2 3"/>
+          <polygon points="100,166 110,140 120,166" fill="hsl(154, 48%, 22%)"/>
+          <polygon points="103,154 110,134 117,154" fill="hsl(154, 48%, 27%)"/>
+          <circle cx="110" cy="132" r="2.6" fill="hsl(44, 96%, 76%)"/>
+          <circle cx="107" cy="148" r="1.5" fill="hsl(4, 72%, 56%)"/>
+          <circle cx="113" cy="154" r="1.5" fill="hsl(44, 92%, 74%)"/>
+          <circle cx="105" cy="160" r="1.5" fill="hsl(44, 92%, 74%)"/>
+        </g>
         <path d="M-10 164 Q60 154 110 162 Q166 170 230 158 L230 225 L-10 225 Z" fill="hsl(38, 42%, 95%)"/>
         <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(38, 48%, 98%)"/>
       </svg>`
@@ -200,14 +204,14 @@ export const GLOBE_SCENES = [
           <rect x="44" y="104" width="132" height="3.2" fill="hsl(14, 56%, 40%)"/>
           <path d="M52 106 V118 M68 106 V118 M84 106 V118 M100 106 V118 M116 106 V118 M132 106 V118 M148 106 V118 M164 106 V118" stroke="hsl(14, 48%, 32%)" stroke-width="2.2"/>
           <path d="M52 107 L68 117 M68 107 L52 117 M84 107 L100 117 M100 107 L84 117 M116 107 L132 117 M132 107 L116 117 M148 107 L164 117 M164 107 L148 117" stroke="hsl(16, 44%, 28%)" stroke-width="1.2"/>
+        </g>
+        <g data-anim-role="actor">
           <path d="M48 105 Q78 114 110 105 Q142 114 172 105" fill="none" stroke="hsl(42, 94%, 76%)" stroke-width="1.3"/>
           <circle cx="66" cy="109" r="1.8" fill="#ffe79c"/>
           <circle cx="88" cy="109" r="1.8" fill="#ffe79c"/>
           <circle cx="110" cy="105" r="2" fill="#fff4cc"/>
           <circle cx="132" cy="109" r="1.8" fill="#ffe79c"/>
           <circle cx="154" cy="109" r="1.8" fill="#ffe79c"/>
-        </g>
-        <g>
           <rect x="75" y="88" width="2.4" height="17" fill="hsl(210, 22%, 16%)"/>
           <circle cx="76.2" cy="86" r="9" fill="hsla(40, 98%, 74%, 0.42)"/>
           <circle cx="76.2" cy="86" r="3.2" fill="hsl(44, 98%, 82%)"/>
@@ -264,7 +268,7 @@ export const GLOBE_SCENES = [
           <line x1="94" y1="112" x2="126" y2="122"/>
           <line x1="126" y1="112" x2="94" y2="122"/>
         </g>
-        <g fill="#fff2b8">
+        <g data-anim-role="actor" fill="#fff2b8">
           <circle cx="110" cy="34" r="2.6"/>
           <circle cx="110" cy="60" r="1.5"/>
           <circle cx="107" cy="78" r="1.4"/>
@@ -323,45 +327,47 @@ export const GLOBE_SCENES = [
         <path d="M128 106 H148 V118 H178 V160 H128 Z" fill="hsl(32, 28%, 62%)"/>
         <path d="M38 106 H129 M38 123 H179 M38 141 H179" stroke="hsl(36, 40%, 84%)" stroke-width="2.2"/>
         <path d="M40 90 Q86 84 128 90" fill="none" stroke="hsl(204, 48%, 96%)" stroke-width="2"/>
-        <g fill="hsl(38, 92%, 68%)">
-          <path d="M48 104 V96 A4 4 0 0 1 56 96 V104 Z"/>
-          <path d="M64 104 V96 A4 4 0 0 1 72 96 V104 Z"/>
-          <path d="M80 104 V96 A4 4 0 0 1 88 96 V104 Z"/>
-          <path d="M96 104 V96 A4 4 0 0 1 104 96 V104 Z"/>
-          <path d="M112 104 V96 A4 4 0 0 1 120 96 V104 Z"/>
+        <g data-anim-role="actor">
+          <g fill="hsl(38, 92%, 68%)">
+            <path d="M48 104 V96 A4 4 0 0 1 56 96 V104 Z"/>
+            <path d="M64 104 V96 A4 4 0 0 1 72 96 V104 Z"/>
+            <path d="M80 104 V96 A4 4 0 0 1 88 96 V104 Z"/>
+            <path d="M96 104 V96 A4 4 0 0 1 104 96 V104 Z"/>
+            <path d="M112 104 V96 A4 4 0 0 1 120 96 V104 Z"/>
+          </g>
+          <g fill="hsl(38, 94%, 70%)">
+            <path d="M48 121 V112 A4 4 0 0 1 56 112 V121 Z"/>
+            <path d="M64 121 V112 A4 4 0 0 1 72 112 V121 Z"/>
+            <path d="M80 121 V112 A4 4 0 0 1 88 112 V121 Z"/>
+            <path d="M96 121 V112 A4 4 0 0 1 104 112 V121 Z"/>
+            <path d="M112 121 V112 A4 4 0 0 1 120 112 V121 Z"/>
+            <path d="M128 121 V112 A4 4 0 0 1 136 112 V121 Z"/>
+          </g>
+          <g fill="hsl(36, 94%, 68%)">
+            <path d="M48 139 V129 A4 4 0 0 1 56 129 V139 Z"/>
+            <path d="M64 139 V129 A4 4 0 0 1 72 129 V139 Z"/>
+            <path d="M80 139 V129 A4 4 0 0 1 88 129 V139 Z"/>
+            <path d="M96 139 V129 A4 4 0 0 1 104 129 V139 Z"/>
+            <path d="M112 139 V129 A4 4 0 0 1 120 129 V139 Z"/>
+            <path d="M128 139 V129 A4 4 0 0 1 136 129 V139 Z"/>
+            <path d="M144 139 V129 A4 4 0 0 1 152 129 V139 Z"/>
+            <path d="M160 139 V129 A4 4 0 0 1 168 129 V139 Z"/>
+          </g>
+          <g fill="hsl(34, 88%, 58%)">
+            <path d="M48 158 V147 A4 4 0 0 1 56 147 V158 Z"/>
+            <path d="M64 158 V147 A4 4 0 0 1 72 147 V158 Z"/>
+            <path d="M80 158 V147 A4 4 0 0 1 88 147 V158 Z"/>
+            <path d="M96 158 V147 A4 4 0 0 1 104 147 V158 Z"/>
+            <path d="M112 158 V147 A4 4 0 0 1 120 147 V158 Z"/>
+            <path d="M128 158 V147 A4 4 0 0 1 136 147 V158 Z"/>
+            <path d="M144 158 V147 A4 4 0 0 1 152 147 V158 Z"/>
+            <path d="M160 158 V147 A4 4 0 0 1 168 147 V158 Z"/>
+          </g>
+          <polygon points="150,166 161,138 172,166" fill="hsl(154, 48%, 22%)"/>
+          <circle cx="161" cy="136" r="2.6" fill="hsl(44, 96%, 76%)"/>
+          <circle cx="157" cy="152" r="1.5" fill="hsl(4, 74%, 56%)"/>
+          <circle cx="164" cy="156" r="1.5" fill="hsl(44, 92%, 74%)"/>
         </g>
-        <g fill="hsl(38, 94%, 70%)">
-          <path d="M48 121 V112 A4 4 0 0 1 56 112 V121 Z"/>
-          <path d="M64 121 V112 A4 4 0 0 1 72 112 V121 Z"/>
-          <path d="M80 121 V112 A4 4 0 0 1 88 112 V121 Z"/>
-          <path d="M96 121 V112 A4 4 0 0 1 104 112 V121 Z"/>
-          <path d="M112 121 V112 A4 4 0 0 1 120 112 V121 Z"/>
-          <path d="M128 121 V112 A4 4 0 0 1 136 112 V121 Z"/>
-        </g>
-        <g fill="hsl(36, 94%, 68%)">
-          <path d="M48 139 V129 A4 4 0 0 1 56 129 V139 Z"/>
-          <path d="M64 139 V129 A4 4 0 0 1 72 129 V139 Z"/>
-          <path d="M80 139 V129 A4 4 0 0 1 88 129 V139 Z"/>
-          <path d="M96 139 V129 A4 4 0 0 1 104 129 V139 Z"/>
-          <path d="M112 139 V129 A4 4 0 0 1 120 129 V139 Z"/>
-          <path d="M128 139 V129 A4 4 0 0 1 136 129 V139 Z"/>
-          <path d="M144 139 V129 A4 4 0 0 1 152 129 V139 Z"/>
-          <path d="M160 139 V129 A4 4 0 0 1 168 129 V139 Z"/>
-        </g>
-        <g fill="hsl(34, 88%, 58%)">
-          <path d="M48 158 V147 A4 4 0 0 1 56 147 V158 Z"/>
-          <path d="M64 158 V147 A4 4 0 0 1 72 147 V158 Z"/>
-          <path d="M80 158 V147 A4 4 0 0 1 88 147 V158 Z"/>
-          <path d="M96 158 V147 A4 4 0 0 1 104 147 V158 Z"/>
-          <path d="M112 158 V147 A4 4 0 0 1 120 147 V158 Z"/>
-          <path d="M128 158 V147 A4 4 0 0 1 136 147 V158 Z"/>
-          <path d="M144 158 V147 A4 4 0 0 1 152 147 V158 Z"/>
-          <path d="M160 158 V147 A4 4 0 0 1 168 147 V158 Z"/>
-        </g>
-        <polygon points="150,166 161,138 172,166" fill="hsl(154, 48%, 22%)"/>
-        <circle cx="161" cy="136" r="2.6" fill="hsl(44, 96%, 76%)"/>
-        <circle cx="157" cy="152" r="1.5" fill="hsl(4, 74%, 56%)"/>
-        <circle cx="164" cy="156" r="1.5" fill="hsl(44, 92%, 74%)"/>
         <path d="M-10 164 Q60 154 114 162 Q170 170 230 156 L230 225 L-10 225 Z" fill="hsl(38, 42%, 95%)"/>
         <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(38, 48%, 98%)"/>
       </svg>`
@@ -380,7 +386,9 @@ export const GLOBE_SCENES = [
             <stop offset="100%" stop-color="hsla(44, 72%, 80%, 0)"/>
           </radialGradient>
         </defs>
-        <circle cx="84" cy="64" r="56" fill="url(#fujiGlow)"/>
+        <g data-anim-role="actor">
+          <circle cx="84" cy="64" r="56" fill="url(#fujiGlow)"/>
+        </g>
         <circle cx="84" cy="64" r="22" fill="hsl(44, 78%, 92%)"/>
         <circle cx="44" cy="46" r="1.4" fill="#fff" opacity="0.82"/>
         <circle cx="144" cy="34" r="1.5" fill="#f7dfa4" opacity="0.82"/>
@@ -468,7 +476,7 @@ export const GLOBE_SCENES = [
         </g>
         <ellipse cx="110" cy="162" rx="68" ry="14" fill="hsl(200, 56%, 86%)" stroke="hsl(42, 74%, 66%)" stroke-width="2"/>
         <ellipse cx="110" cy="162" rx="54" ry="8" fill="hsl(202, 70%, 94%)" opacity="0.72"/>
-        <g>
+        <g data-anim-role="actor">
           <polygon points="82,154 110,110 138,154" fill="hsl(154, 48%, 20%)"/>
           <polygon points="88,134 110,94 132,134" fill="hsl(154, 48%, 24%)"/>
           <polygon points="94,114 110,80 126,114" fill="hsl(154, 46%, 29%)"/>
@@ -536,7 +544,7 @@ export const GLOBE_SCENES = [
         <rect x="0" y="142" width="220" height="16" fill="hsl(192, 20%, 30%)"/>
         <path d="M16 158 A18 11 0 0 1 52 158 M64 158 A18 11 0 0 1 100 158 M112 158 A18 11 0 0 1 148 158 M160 158 A18 11 0 0 1 196 158" fill="hsl(212, 42%, 18%)"/>
         <rect x="0" y="140" width="220" height="3" fill="hsl(204, 44%, 94%)"/>
-        <g>
+        <g data-anim-role="actor">
           <rect x="64" y="124" width="32" height="16" rx="2.5" fill="hsl(354, 76%, 44%)"/>
           <rect x="67" y="126.5" width="7" height="4.5" rx="0.8" fill="hsl(44, 96%, 80%)"/>
           <rect x="76.5" y="126.5" width="7" height="4.5" rx="0.8" fill="hsl(44, 96%, 80%)"/>
@@ -589,7 +597,9 @@ export const GLOBE_SCENES = [
         </g>
         <rect x="86" y="130" width="48" height="30" rx="1.5" fill="hsl(24, 34%, 26%)"/>
         <rect x="122" y="114" width="7" height="14" fill="hsl(20, 26%, 24%)"/>
-        <path d="M126 109 Q130 101 124 94 Q120 88 126 82" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2.6" stroke-linecap="round"/>
+        <g data-anim-role="actor">
+          <path d="M126 109 Q130 101 124 94 Q120 88 126 82" fill="none" stroke="rgba(255,255,255,0.38)" stroke-width="2.6" stroke-linecap="round"/>
+        </g>
         <polygon points="79,132 110,108 141,132" fill="hsl(196, 38%, 95%)"/>
         <polygon points="82,132 110,111 138,132" fill="hsl(20, 30%, 22%)" opacity="0.24"/>
         <rect x="94" y="138" width="11" height="11" rx="1" fill="hsl(40, 96%, 68%)"/>
@@ -625,17 +635,19 @@ export const GLOBE_SCENES = [
         <polygon points="62,154 110,104 158,154" fill="hsl(154, 46%, 18%)"/>
         <polygon points="72,130 110,84 148,130" fill="hsl(154, 46%, 22%)"/>
         <polygon points="82,106 110,64 138,106" fill="hsl(154, 44%, 27%)"/>
-        <path d="M110 49l2.6 7.4 7.8.2-6.2 4.7 2.2 7.5-6.4-4.5-6.4 4.5 2.2-7.5-6.2-4.7 7.8-.2L110 49z" fill="hsl(42, 82%, 68%)"/>
-        <path d="M88 102 Q110 112 132 102" fill="none" stroke="hsl(40, 68%, 72%)" stroke-width="1.3" opacity="0.8"/>
-        <path d="M74 128 Q110 140 146 128" fill="none" stroke="hsl(40, 68%, 72%)" stroke-width="1.4" opacity="0.8"/>
-        <circle cx="96" cy="96" r="2.8" fill="hsl(4, 68%, 50%)"/>
-        <circle cx="122" cy="100" r="2.6" fill="hsl(42, 80%, 70%)"/>
-        <circle cx="88" cy="122" r="3" fill="hsl(42, 80%, 70%)"/>
-        <circle cx="112" cy="120" r="3.2" fill="hsl(4, 68%, 50%)"/>
-        <circle cx="134" cy="126" r="2.7" fill="hsl(40, 66%, 80%)"/>
-        <circle cx="82" cy="144" r="3.1" fill="hsl(4, 68%, 48%)"/>
-        <circle cx="104" cy="145" r="2.8" fill="hsl(42, 80%, 70%)"/>
-        <circle cx="128" cy="143" r="3.1" fill="hsl(4, 68%, 48%)"/>
+        <g data-anim-role="actor">
+          <path d="M110 49l2.6 7.4 7.8.2-6.2 4.7 2.2 7.5-6.4-4.5-6.4 4.5 2.2-7.5-6.2-4.7 7.8-.2L110 49z" fill="hsl(42, 82%, 68%)"/>
+          <path d="M88 102 Q110 112 132 102" fill="none" stroke="hsl(40, 68%, 72%)" stroke-width="1.3" opacity="0.8"/>
+          <path d="M74 128 Q110 140 146 128" fill="none" stroke="hsl(40, 68%, 72%)" stroke-width="1.4" opacity="0.8"/>
+          <circle cx="96" cy="96" r="2.8" fill="hsl(4, 68%, 50%)"/>
+          <circle cx="122" cy="100" r="2.6" fill="hsl(42, 80%, 70%)"/>
+          <circle cx="88" cy="122" r="3" fill="hsl(42, 80%, 70%)"/>
+          <circle cx="112" cy="120" r="3.2" fill="hsl(4, 68%, 50%)"/>
+          <circle cx="134" cy="126" r="2.7" fill="hsl(40, 66%, 80%)"/>
+          <circle cx="82" cy="144" r="3.1" fill="hsl(4, 68%, 48%)"/>
+          <circle cx="104" cy="145" r="2.8" fill="hsl(42, 80%, 70%)"/>
+          <circle cx="128" cy="143" r="3.1" fill="hsl(4, 68%, 48%)"/>
+        </g>
         <rect x="74" y="156" width="16" height="13" rx="1.5" fill="hsl(352, 62%, 38%)"/>
         <rect x="80.5" y="156" width="3" height="13" fill="hsl(42, 74%, 68%)"/>
         <rect x="128" y="158" width="18" height="11" rx="1.5" fill="hsl(40, 66%, 54%)"/>
@@ -679,7 +691,9 @@ export const GLOBE_SCENES = [
           <polygon points="170,92 162,112 178,112"/>
         </g>
         <path d="M-10 166 Q60 148 126 160 Q180 170 230 152 L230 225 L-10 225 Z" fill="hsl(40, 34%, 94%)"/>
-        <circle cx="110" cy="126" r="32" fill="url(#lanternGlow)"/>
+        <g data-anim-role="actor">
+          <circle cx="110" cy="126" r="32" fill="url(#lanternGlow)"/>
+        </g>
         <rect x="108.5" y="132" width="3" height="36" fill="hsl(162, 26%, 16%)"/>
         <rect x="103" y="121" width="14" height="12" rx="2" fill="hsl(162, 26%, 16%)"/>
         <rect x="105.5" y="123" width="9" height="8" rx="1" fill="hsl(38, 96%, 72%)"/>
@@ -702,7 +716,9 @@ export const GLOBE_SCENES = [
             <stop offset="100%" stop-color="hsla(186, 54%, 60%, 0)"/>
           </linearGradient>
         </defs>
-        <path d="M-8 76 Q46 42 108 68 Q166 90 228 46 L228 84 Q166 118 108 94 Q46 68 -8 104 Z" fill="url(#auroraBand)"/>
+        <g data-anim-role="actor">
+          <path d="M-8 76 Q46 42 108 68 Q166 90 228 46 L228 84 Q166 118 108 94 Q46 68 -8 104 Z" fill="url(#auroraBand)"/>
+        </g>
         <circle cx="48" cy="36" r="1.4" fill="#fff" opacity="0.85"/>
         <circle cx="92" cy="26" r="1.2" fill="#f3e6b2" opacity="0.8"/>
         <circle cx="152" cy="34" r="1.5" fill="#fff" opacity="0.78"/>
@@ -756,27 +772,29 @@ export const GLOBE_SCENES = [
           <polygon points="170,108 163,123 177,123"/>
         </g>
         <path d="M-10 166 Q66 148 132 162 Q186 172 230 154 L230 225 L-10 225 Z" fill="hsl(204, 38%, 95%)"/>
-        <path d="M90 128 L66 112 M72 117 L68 106" stroke="hsl(24, 32%, 28%)" stroke-width="2.6" stroke-linecap="round"/>
-        <path d="M130 128 L154 114 M147 118 L154 126" stroke="hsl(24, 32%, 28%)" stroke-width="2.6" stroke-linecap="round"/>
-        <circle cx="154" cy="127" r="11" fill="hsla(38, 96%, 72%, 0.42)"/>
-        <rect x="150.5" y="124" width="7" height="7" rx="1" fill="hsl(40, 96%, 72%)" stroke="hsl(24, 30%, 24%)" stroke-width="0.9"/>
-        <circle cx="110" cy="150" r="24" fill="hsl(204, 44%, 97%)" stroke="hsl(204, 24%, 82%)" stroke-width="1"/>
-        <circle cx="110" cy="122" r="18" fill="hsl(204, 44%, 98%)" stroke="hsl(204, 24%, 84%)" stroke-width="1"/>
-        <circle cx="110" cy="96" r="13.5" fill="hsl(204, 48%, 99%)" stroke="hsl(204, 24%, 86%)" stroke-width="1"/>
-        <rect x="95" y="105" width="30" height="7.5" rx="3.5" fill="hsl(352, 68%, 42%)"/>
-        <path d="M118 110 L124 128 L115 129 L112 111 Z" fill="hsl(352, 64%, 38%)"/>
-        <line x1="115" y1="127" x2="124" y2="126" stroke="hsl(42, 74%, 72%)" stroke-width="1.4"/>
-        <circle cx="110" cy="121" r="2.2" fill="hsl(206, 30%, 20%)"/>
-        <circle cx="110" cy="130" r="2.2" fill="hsl(206, 30%, 20%)"/>
-        <circle cx="110" cy="146" r="2.3" fill="hsl(206, 30%, 20%)"/>
-        <circle cx="105.5" cy="93" r="1.7" fill="hsl(206, 34%, 18%)"/>
-        <circle cx="114.5" cy="93" r="1.7" fill="hsl(206, 34%, 18%)"/>
-        <polygon points="110,96 122,99 110,101" fill="hsl(22, 86%, 56%)"/>
-        <rect x="94" y="81" width="32" height="4.5" rx="2" fill="hsl(208, 30%, 16%)"/>
-        <rect x="99" y="65" width="22" height="17" rx="2" fill="hsl(208, 28%, 18%)"/>
-        <rect x="99" y="76" width="22" height="4" fill="hsl(352, 66%, 40%)"/>
-        <circle cx="104" cy="77.5" r="2.2" fill="hsl(152, 48%, 34%)"/>
-        <circle cx="107.5" cy="78" r="1.7" fill="hsl(4, 72%, 52%)"/>
+        <g data-anim-role="actor">
+          <path d="M90 128 L66 112 M72 117 L68 106" stroke="hsl(24, 32%, 28%)" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M130 128 L154 114 M147 118 L154 126" stroke="hsl(24, 32%, 28%)" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="154" cy="127" r="11" fill="hsla(38, 96%, 72%, 0.42)"/>
+          <rect x="150.5" y="124" width="7" height="7" rx="1" fill="hsl(40, 96%, 72%)" stroke="hsl(24, 30%, 24%)" stroke-width="0.9"/>
+          <circle cx="110" cy="150" r="24" fill="hsl(204, 44%, 97%)" stroke="hsl(204, 24%, 82%)" stroke-width="1"/>
+          <circle cx="110" cy="122" r="18" fill="hsl(204, 44%, 98%)" stroke="hsl(204, 24%, 84%)" stroke-width="1"/>
+          <circle cx="110" cy="96" r="13.5" fill="hsl(204, 48%, 99%)" stroke="hsl(204, 24%, 86%)" stroke-width="1"/>
+          <rect x="95" y="105" width="30" height="7.5" rx="3.5" fill="hsl(352, 68%, 42%)"/>
+          <path d="M118 110 L124 128 L115 129 L112 111 Z" fill="hsl(352, 64%, 38%)"/>
+          <line x1="115" y1="127" x2="124" y2="126" stroke="hsl(42, 74%, 72%)" stroke-width="1.4"/>
+          <circle cx="110" cy="121" r="2.2" fill="hsl(206, 30%, 20%)"/>
+          <circle cx="110" cy="130" r="2.2" fill="hsl(206, 30%, 20%)"/>
+          <circle cx="110" cy="146" r="2.3" fill="hsl(206, 30%, 20%)"/>
+          <circle cx="105.5" cy="93" r="1.7" fill="hsl(206, 34%, 18%)"/>
+          <circle cx="114.5" cy="93" r="1.7" fill="hsl(206, 34%, 18%)"/>
+          <polygon points="110,96 122,99 110,101" fill="hsl(22, 86%, 56%)"/>
+          <rect x="94" y="81" width="32" height="4.5" rx="2" fill="hsl(208, 30%, 16%)"/>
+          <rect x="99" y="65" width="22" height="17" rx="2" fill="hsl(208, 28%, 18%)"/>
+          <rect x="99" y="76" width="22" height="4" fill="hsl(352, 66%, 40%)"/>
+          <circle cx="104" cy="77.5" r="2.2" fill="hsl(152, 48%, 34%)"/>
+          <circle cx="107.5" cy="78" r="1.7" fill="hsl(4, 72%, 52%)"/>
+        </g>
         <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(204, 44%, 98%)"/>
       </svg>`
   },
@@ -801,7 +819,7 @@ export const GLOBE_SCENES = [
         <circle cx="164" cy="38" r="1.5" fill="#fff" opacity="0.78"/>
         <circle cx="178" cy="72" r="1.2" fill="#f7dfa4" opacity="0.7"/>
         <circle cx="48" cy="88" r="1.1" fill="#fff" opacity="0.6"/>
-        <g fill="hsl(212, 34%, 15%)" stroke="hsl(212, 34%, 15%)" stroke-linecap="round">
+        <g data-anim-role="actor" fill="hsl(212, 34%, 15%)" stroke="hsl(212, 34%, 15%)" stroke-linecap="round">
           <path d="M58 84 Q78 88 98 81" fill="none" stroke-width="1.2" stroke-dasharray="2 2"/>
           <path d="M62 82 L82 82 L86 73 L79 73 L78 78 L66 78 L62 72 Z"/>
           <path d="M59 86 Q74 90 88 85" fill="none" stroke-width="1.9"/>
@@ -858,29 +876,30 @@ export const GLOBE_SCENES = [
         <path d="M118 174 V152 A16 16 0 0 1 150 152 V174 Z" fill="hsl(206, 36%, 90%)"/>
         <path d="M168 174 V152 A16 16 0 0 1 200 152 V174 Z" fill="hsl(206, 36%, 90%)"/>
         <rect x="0" y="125" width="220" height="5" fill="hsl(206, 42%, 94%)"/>
-        <circle cx="136" cy="86" r="6" fill="rgba(255,255,255,0.42)"/>
-        <circle cx="122" cy="76" r="8" fill="rgba(255,255,255,0.32)"/>
-        <circle cx="104" cy="68" r="10" fill="rgba(255,255,255,0.22)"/>
-        <rect x="48" y="102" width="52" height="21" rx="2" fill="hsl(352, 62%, 34%)"/>
-        <rect x="45" y="99" width="58" height="4" rx="2" fill="hsl(42, 66%, 62%)"/>
-        <rect x="54" y="107" width="9" height="8" rx="1" fill="hsl(42, 96%, 72%)"/>
-        <rect x="69" y="107" width="9" height="8" rx="1" fill="hsl(42, 96%, 72%)"/>
-        <rect x="84" y="107" width="9" height="8" rx="1" fill="hsl(42, 96%, 72%)"/>
-        <circle cx="59" cy="123" r="4" fill="hsl(214, 28%, 16%)"/>
-        <circle cx="89" cy="123" r="4" fill="hsl(214, 28%, 16%)"/>
-        <rect x="100" y="116" width="8" height="2.5" fill="hsl(214, 28%, 18%)"/>
-        <rect x="106" y="95" width="24" height="27" rx="1.5" fill="hsl(352, 62%, 32%)"/>
-        <rect x="103" y="92" width="30" height="4" rx="1.5" fill="hsl(42, 68%, 62%)"/>
-        <rect x="112" y="100" width="12" height="9" rx="1" fill="hsl(42, 96%, 72%)"/>
-        <rect x="130" y="104" width="28" height="18" rx="2" fill="hsl(212, 26%, 20%)"/>
-        <rect x="144" y="91" width="7" height="14" fill="hsl(212, 26%, 18%)"/>
-        <rect x="142" y="89" width="11" height="3.5" rx="1" fill="hsl(42, 68%, 62%)"/>
-        <polygon points="158,122 169,122 160,113" fill="hsl(352, 62%, 34%)"/>
-        <polygon points="158,108 186,98 186,120" fill="hsla(44, 96%, 78%, 0.28)"/>
-        <circle cx="158" cy="108" r="2.6" fill="hsl(44, 98%, 82%)"/>
-        <circle cx="115" cy="122" r="5" fill="hsl(212, 28%, 14%)" stroke="hsl(42, 58%, 62%)" stroke-width="1"/>
-        <circle cx="131" cy="122" r="5" fill="hsl(212, 28%, 14%)" stroke="hsl(42, 58%, 62%)" stroke-width="1"/>
-        <circle cx="148" cy="123" r="4" fill="hsl(212, 28%, 14%)" stroke="hsl(42, 58%, 62%)" stroke-width="1"/>
+        <g data-anim-role="actor">
+          <circle cx="145" cy="84" r="4" fill="rgba(255,255,255,0.34)"/>
+          <circle cx="138" cy="77" r="5.5" fill="rgba(255,255,255,0.22)"/>
+          <rect x="48" y="102" width="52" height="21" rx="2" fill="hsl(352, 62%, 34%)"/>
+          <rect x="45" y="99" width="58" height="4" rx="2" fill="hsl(42, 66%, 62%)"/>
+          <rect x="54" y="107" width="9" height="8" rx="1" fill="hsl(42, 96%, 72%)"/>
+          <rect x="69" y="107" width="9" height="8" rx="1" fill="hsl(42, 96%, 72%)"/>
+          <rect x="84" y="107" width="9" height="8" rx="1" fill="hsl(42, 96%, 72%)"/>
+          <circle cx="59" cy="123" r="4" fill="hsl(214, 28%, 16%)"/>
+          <circle cx="89" cy="123" r="4" fill="hsl(214, 28%, 16%)"/>
+          <rect x="100" y="116" width="8" height="2.5" fill="hsl(214, 28%, 18%)"/>
+          <rect x="106" y="95" width="24" height="27" rx="1.5" fill="hsl(352, 62%, 32%)"/>
+          <rect x="103" y="92" width="30" height="4" rx="1.5" fill="hsl(42, 68%, 62%)"/>
+          <rect x="112" y="100" width="12" height="9" rx="1" fill="hsl(42, 96%, 72%)"/>
+          <rect x="130" y="104" width="28" height="18" rx="2" fill="hsl(212, 26%, 20%)"/>
+          <rect x="144" y="91" width="7" height="14" fill="hsl(212, 26%, 18%)"/>
+          <rect x="142" y="89" width="11" height="3.5" rx="1" fill="hsl(42, 68%, 62%)"/>
+          <polygon points="158,122 169,122 160,113" fill="hsl(352, 62%, 34%)"/>
+          <polygon points="158,108 186,98 186,120" fill="hsla(44, 96%, 78%, 0.28)"/>
+          <circle cx="158" cy="108" r="2.6" fill="hsl(44, 98%, 82%)"/>
+          <circle cx="115" cy="122" r="5" fill="hsl(212, 28%, 14%)" stroke="hsl(42, 58%, 62%)" stroke-width="1"/>
+          <circle cx="131" cy="122" r="5" fill="hsl(212, 28%, 14%)" stroke="hsl(42, 58%, 62%)" stroke-width="1"/>
+          <circle cx="148" cy="123" r="4" fill="hsl(212, 28%, 14%)" stroke="hsl(42, 58%, 62%)" stroke-width="1"/>
+        </g>
         <path d="M-10 172 Q60 156 128 166 Q184 174 230 160 L230 225 L-10 225 Z" fill="hsl(206, 42%, 96%)"/>
         <ellipse cx="110" cy="186" rx="92" ry="26" fill="hsl(206, 46%, 98%)"/>
       </svg>`
@@ -902,8 +921,10 @@ export const GLOBE_SCENES = [
         <circle cx="138" cy="30" r="1.3" fill="#f7dfa4" opacity="0.82"/>
         <circle cx="168" cy="52" r="1.5" fill="#fff" opacity="0.72"/>
         <circle cx="78" cy="56" r="1.1" fill="#fff" opacity="0.6"/>
-        <polygon points="94,88 214,62 214,108" fill="url(#lighthouseBeam)"/>
-        <polygon points="94,88 6,72 6,108" fill="url(#lighthouseBeam)" opacity="0.45"/>
+        <g data-anim-role="actor">
+          <polygon points="94,88 214,62 214,108" fill="url(#lighthouseBeam)"/>
+          <polygon points="94,88 6,72 6,108" fill="url(#lighthouseBeam)" opacity="0.45"/>
+        </g>
         <rect x="0" y="148" width="220" height="44" fill="hsl(206, 42%, 24%)"/>
         <path d="M108 158 H172 M116 165 H188 M132 172 H164" stroke="hsla(44, 82%, 82%, 0.36)" stroke-width="1.6" stroke-linecap="round"/>
         <path d="M-10 156 Q44 134 94 140 Q124 144 134 176 L-10 184 Z" fill="hsl(210, 26%, 30%)"/>
@@ -1447,8 +1468,8 @@ export function matchTeamMembers(members = [], rawQuery = "") {
 export function findTeamMemberByTypedName(members = [], rawQuery = "") {
   const list = Array.isArray(members) ? members : [];
   const query = normalizeNameKey(rawQuery);
-  if (!query) return { status: "empty", member: null };
-  if (query.length < 2) return { status: "not_found", member: null };
+  if (!query) return { status: "empty", member: null, candidates: [] };
+  if (query.length < 2) return { status: "not_found", member: null, candidates: [] };
 
   const queryTokens = query.split(" ").filter(Boolean);
   const tokenMatches = (a, b) => {
@@ -1456,28 +1477,48 @@ export function findTeamMemberByTypedName(members = [], rawQuery = "") {
     return a.length >= 4 && b.length >= 4 && Math.abs(a.length - b.length) <= 1 && levenshtein(a, b) <= 1;
   };
 
-  // Paso 1: coincidencia exacta de nombre completo normalizado
-  const exactMatches = list.filter((m) => normalizeNameKey(m.name) === query);
-  if (exactMatches.length === 1) return { status: "matched", member: exactMatches[0] };
-  if (exactMatches.length > 1) return { status: "ambiguous", member: null };
+  // Paso 1: cada palabra escrita coincide con una palabra completa del integrante
+  // (ej. "Gonzalo" devuelve [Gonzalo, Luis Gonzalo] para elegir con privacidad)
+  const wholeMatches = list
+    .map((m, idx) => {
+      const mKey = normalizeNameKey(m.name);
+      const mt = mKey.split(" ").filter(Boolean);
+      const ok = mt.length > 0 && queryTokens.every((qt) => mt.some((t) => tokenMatches(qt, t)));
+      return ok ? { member: m, exact: mKey === query, idx } : null;
+    })
+    .filter(Boolean)
+    .sort((a, b) => (Number(b.exact) - Number(a.exact)) || (a.idx - b.idx))
+    .map((entry) => entry.member);
 
-  // Paso 2: cada palabra escrita coincide con una palabra completa del integrante
-  const wholeMatches = list.filter((m) => {
-    const mt = normalizeNameKey(m.name).split(" ").filter(Boolean);
-    return mt.length > 0 && queryTokens.every((qt) => mt.some((t) => tokenMatches(qt, t)));
-  });
-  if (wholeMatches.length === 1) return { status: "matched", member: wholeMatches[0] };
-  if (wholeMatches.length > 1) return { status: "ambiguous", member: null };
+  if (wholeMatches.length === 1) {
+    return { status: "matched", member: wholeMatches[0], candidates: wholeMatches };
+  }
+  if (wholeMatches.length > 1) {
+    return { status: "ambiguous", member: null, candidates: wholeMatches };
+  }
 
-  // Paso 3: cobertura inversa (nombre completo con segundo nombre/apellido cubre el registro)
-  const revMatches = list.filter((m) => {
-    const mt = normalizeNameKey(m.name).split(" ").filter(Boolean);
-    return mt.length > 0 && mt.every((t) => queryTokens.some((qt) => tokenMatches(t, qt)));
-  });
-  if (revMatches.length === 1) return { status: "matched", member: revMatches[0] };
-  if (revMatches.length > 1) return { status: "ambiguous", member: null };
+  // Paso 2: cobertura inversa (nombre completo escrito cubre todas las palabras del registro)
+  const revScored = list
+    .map((m, idx) => {
+      const mt = normalizeNameKey(m.name).split(" ").filter(Boolean);
+      const ok = mt.length > 0 && mt.every((t) => queryTokens.some((qt) => tokenMatches(t, qt)));
+      return ok ? { member: m, score: mt.length, idx } : null;
+    })
+    .filter(Boolean);
 
-  return { status: "not_found", member: null };
+  if (revScored.length > 0) {
+    const maxTokens = Math.max(...revScored.map((r) => r.score));
+    const bestRev = revScored
+      .filter((r) => r.score === maxTokens)
+      .sort((a, b) => a.idx - b.idx)
+      .map((r) => r.member);
+    if (bestRev.length === 1) {
+      return { status: "matched", member: bestRev[0], candidates: bestRev };
+    }
+    return { status: "ambiguous", member: null, candidates: bestRev };
+  }
+
+  return { status: "not_found", member: null, candidates: [] };
 }
 
 /**

@@ -11,8 +11,6 @@ import {
   SNOW_STYLES,
   WISHES,
   sanitizeText,
-  normalizeNameKey,
-  matchTeamMembers,
   findTeamMemberByTypedName,
   hashEmail,
   parseGoogleJwt,
@@ -23,6 +21,12 @@ import {
 } from "./catalog.js";
 import { parseLocationHash, encodeTeamHash } from "./codec.js";
 import { renderStoryPngBlob, renderStoryVideoBlob } from "./exporter.js";
+import {
+  getGlobeMotionSpeed,
+  computeGlobeActorTransform,
+  applySvgActorTransform,
+  drawGlobeSceneFx
+} from "./globe-anim.js";
 
 /* ================= DOM ================= */
 const ambientCanvas = document.getElementById("ambient-canvas");
@@ -40,7 +44,9 @@ const gateManualDetails = document.getElementById("gate-manual-details");
 const gateManualSummary = document.getElementById("gate-manual-summary");
 const gateForm = document.getElementById("gate-form");
 const gateNameInput = document.getElementById("gate-name-input");
-const gateAmbiguousMsg = document.getElementById("gate-ambiguous-msg");
+const gateCandidatesBox = document.getElementById("gate-candidates-box");
+const gateCandidatesLabel = document.getElementById("gate-candidates-label");
+const gateCandidatesList = document.getElementById("gate-candidates-list");
 const gateNoMatch = document.getElementById("gate-no-match");
 const gateNoMatchText = document.getElementById("gate-no-match-text");
 const gateFallbackBtn = document.getElementById("gate-fallback-btn");
@@ -156,6 +162,13 @@ let lastShakeAt = 0;
 let lastMotionVec = null;
 let globeInitialized = false;
 let lastSnowStyleId = "";
+let globeAnimTime = 0;
+let globeMotionPhase = 0;
+let globeShakeCount = 0;
+let globeMagicLevel = 0;
+let globeMagicRemaining = 0;
+let globeMagicTarget = 0;
+let globeMagicToastShown = false;
 
 let storyImgBlob = null;
 let storyImgUrl = "";
@@ -195,6 +208,14 @@ function applyCardConfig(cfg, { fromTeam = false, isFallback = false } = {}) {
   isFallbackMember = isFallback;
   wishCursor = 0;
   lastRevealedWish = "";
+  globeAnimTime = 0;
+  globeMotionPhase = 0;
+  globeShakeCount = 0;
+  globeMagicLevel = 0;
+  globeMagicRemaining = 0;
+  globeMagicTarget = 0;
+  globeMagicToastShown = false;
+  snowGlobeWrap.classList.remove("is-magic-active");
   resetExportCaches();
 
   const theme = presentation.theme;
@@ -267,6 +288,31 @@ function showStage(stageName) {
 /* ================= TEAM GATE PRIVADO (SIN EXPONER LISTA) ================= */
 let pendingFallbackName = "";
 
+function hideGateCandidates() {
+  gateCandidatesBox.hidden = true;
+  gateCandidatesList.innerHTML = "";
+}
+
+function renderGateCandidates(candidates, labelText) {
+  gateCandidatesList.innerHTML = "";
+  if (!Array.isArray(candidates) || candidates.length === 0 || candidates.length > 8) {
+    gateCandidatesLabel.textContent = "Hay varias personas con ese nombre. Escribe tu nombre y apellido completos.";
+    gateCandidatesBox.hidden = false;
+    return;
+  }
+  gateCandidatesLabel.textContent = labelText || "Encontramos nombres parecidos. Elige el tuyo:";
+  candidates.forEach((member) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "gate-candidate-btn";
+    btn.setAttribute("role", "listitem");
+    btn.textContent = member.name;
+    btn.addEventListener("click", () => openTeamMember(member, false));
+    gateCandidatesList.appendChild(btn);
+  });
+  gateCandidatesBox.hidden = false;
+}
+
 function openTeamMember(member, isFallback = false) {
   applyCardConfig(
     {
@@ -286,7 +332,7 @@ function openTeamMember(member, isFallback = false) {
   );
   pendingFallbackName = "";
   gateNoMatch.hidden = true;
-  gateAmbiguousMsg.hidden = true;
+  hideGateCandidates();
   envelopeEl.classList.remove("is-opening");
   resetCardRevealState();
   showStage("envelope");
@@ -297,7 +343,7 @@ function handleGateSearch(rawName) {
   if (!currentTeam) return;
   const clean = sanitizeText(rawName, 48);
   gateNoMatch.hidden = true;
-  gateAmbiguousMsg.hidden = true;
+  hideGateCandidates();
   pendingFallbackName = "";
 
   const result = findTeamMemberByTypedName(currentTeam.members || [], clean);
@@ -311,9 +357,7 @@ function handleGateSearch(rawName) {
     return;
   }
   if (result.status === "ambiguous") {
-    gateAmbiguousMsg.textContent = "Hay más de una persona con ese nombre. Escribe tu nombre y apellido completos.";
-    gateAmbiguousMsg.hidden = false;
-    gateNameInput.focus();
+    renderGateCandidates(result.candidates, "Encontramos nombres parecidos. Elige el tuyo:");
     return;
   }
 
@@ -476,6 +520,34 @@ function stepGlobe(dt) {
   const floorY = size * 0.825;
 
   globeCtx.clearRect(0, 0, size, size);
+  globeAnimTime += dt;
+  if (globeMagicRemaining > 0) {
+    globeMagicRemaining = Math.max(0, globeMagicRemaining - dt);
+  } else {
+    globeMagicTarget = 0;
+    snowGlobeWrap.classList.remove("is-magic-active");
+  }
+  globeMagicLevel += (globeMagicTarget - globeMagicLevel) * Math.min(1, dt * 3.8);
+  globeMotionPhase += dt * getGlobeMotionSpeed(presentation.globe.id, globeMagicLevel);
+
+  const actorTf = computeGlobeActorTransform(presentation.globe.id, {
+    tSec: globeAnimTime,
+    motionPhase: globeMotionPhase,
+    magicLevel: globeMagicLevel
+  });
+  applySvgActorTransform(globeScene, actorTf);
+  drawGlobeSceneFx(globeCtx, presentation.globe.id, {
+    tSec: globeAnimTime,
+    motionPhase: globeMotionPhase,
+    magicLevel: globeMagicLevel,
+    actorTx: actorTf.tx,
+    actorTy: actorTf.ty,
+    originX: 0,
+    originY: 0,
+    scale: size / 220,
+    goldColor: presentation.theme.sparkColors[0] || "#f2d38a"
+  });
+
   globeState.turbulence = Math.max(0, globeState.turbulence - dt * 0.38);
   globeState.swirlAngle += dt * (1.2 + globeState.turbulence * 4.5);
 
@@ -569,6 +641,20 @@ function triggerGlobeShake(intensity = 1) {
   const now = Date.now();
   if (now - lastShakeAt < 480) return;
   lastShakeAt = now;
+
+  globeShakeCount += 1;
+  if (globeShakeCount === 1) {
+    globeMagicTarget = Math.max(globeMagicTarget, 0.45);
+    globeMagicRemaining = Math.max(globeMagicRemaining, 3.2);
+  } else {
+    globeMagicTarget = 1.0;
+    globeMagicRemaining = 12.0;
+    snowGlobeWrap.classList.add("is-magic-active");
+    if (!globeMagicToastShown) {
+      globeMagicToastShown = true;
+      showToast("✨ ¡La escena de tu bola de nieve cobró vida!", 2400);
+    }
+  }
 
   const power = Math.min(1.6, Math.max(0.7, intensity));
   globeState.turbulence = Math.max(globeState.turbulence, 0.95 * power);
@@ -1110,7 +1196,7 @@ function wireEvents() {
   gateNameInput.addEventListener("input", () => {
     pendingFallbackName = "";
     gateNoMatch.hidden = true;
-    gateAmbiguousMsg.hidden = true;
+    hideGateCandidates();
   });
 
   gateFallbackBtn.addEventListener("click", () => {
@@ -1148,7 +1234,7 @@ function wireEvents() {
     gateNameInput.value = "";
     pendingFallbackName = "";
     gateNoMatch.hidden = true;
-    gateAmbiguousMsg.hidden = true;
+    hideGateCandidates();
     gateGoogleStatus.hidden = true;
     if (currentTeam.googleClientId) {
       gateManualDetails.open = false;
@@ -1351,42 +1437,27 @@ async function handleGoogleCredential(response) {
     return;
   }
 
-  // 2. Respaldo automático por nombre de perfil de Google
-  if (profile.name) {
-    const byName = matchTeamMembers(currentTeam.members, profile.name);
-    if (byName.exact) {
-      openTeamMember(byName.exact, false);
-      return;
+  // 2. Respaldo automático por nombre de perfil de Google (con desambiguación privada)
+  const tryGoogleNameMatch = (candidateName) => {
+    if (!candidateName) return false;
+    const res = findTeamMemberByTypedName(currentTeam.members, candidateName);
+    if (res.status === "matched" && res.member) {
+      openTeamMember(res.member, false);
+      return true;
     }
-    if (byName.matches.length === 1) {
-      openTeamMember(byName.matches[0], false);
-      return;
+    if (res.status === "ambiguous") {
+      gateGoogleStatus.textContent = `Hola ${profile.givenName || profile.name || ""}: encontramos nombres parecidos a tu cuenta. Elige el tuyo abajo.`;
+      gateGoogleStatus.hidden = false;
+      gateManualDetails.open = true;
+      gateNameInput.value = profile.name || candidateName;
+      gateNoMatch.hidden = true;
+      renderGateCandidates(res.candidates, "Encontramos nombres parecidos a tu cuenta. Elige el tuyo:");
+      return true;
     }
-
-    // Cobertura inversa para nombres completos en Google (ej. "Eduardo José Quispe Ramos" -> "Eduardo Quispe")
-    const profileTokens = new Set(normalizeNameKey(profile.name).split(" ").filter(Boolean));
-    if (profileTokens.size > 0) {
-      const tokenCovered = currentTeam.members.filter((m) => {
-        const mTokens = normalizeNameKey(m.name).split(" ").filter(Boolean);
-        return mTokens.length > 0 && mTokens.every((t) => profileTokens.has(t));
-      });
-      if (tokenCovered.length === 1) {
-        openTeamMember(tokenCovered[0], false);
-        return;
-      }
-    }
-  }
-
-  if (profile.givenName) {
-    const byGiven = matchTeamMembers(currentTeam.members, profile.givenName);
-    if (byGiven.exact) {
-      openTeamMember(byGiven.exact, false);
-      return;
-    }
-    if (byGiven.matches.length === 1) {
-      openTeamMember(byGiven.matches[0], false);
-      return;
-    }
+    return false;
+  };
+  if (tryGoogleNameMatch(profile.name) || tryGoogleNameMatch(profile.givenName)) {
+    return;
   }
 
   // 3. Usuario no listado: mensaje cálido + prellenar campo privado sin mostrar la lista
@@ -1399,7 +1470,7 @@ async function handleGoogleCredential(response) {
   gateNoMatchText.textContent = "Si figuras con otro nombre o apodo, escríbelo arriba y pulsa «Abrir mi carta».";
   gateFallbackBtn.textContent = `Abrir una carta especial para «${pendingFallbackName}»`;
   gateNoMatch.hidden = false;
-  gateAmbiguousMsg.hidden = true;
+  hideGateCandidates();
 }
 
 async function setupGoogleSignIn(clientId) {
@@ -1458,7 +1529,7 @@ async function initApp() {
   gateGoogleSection.hidden = true;
   gateGoogleStatus.hidden = true;
   gateWebviewWarn.hidden = true;
-  gateAmbiguousMsg.hidden = true;
+  hideGateCandidates();
   gateNoMatch.hidden = true;
   pendingFallbackName = "";
   gateForm.hidden = false;
