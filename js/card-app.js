@@ -1391,6 +1391,31 @@ async function handleGoogleCredential(response) {
       openTeamMember(byName.matches[0], false);
       return;
     }
+
+    // Cobertura inversa para nombres completos en Google (ej. "Eduardo José Quispe Ramos" -> "Eduardo Quispe")
+    const profileTokens = new Set(normalizeNameKey(profile.name).split(" ").filter(Boolean));
+    if (profileTokens.size > 0) {
+      const tokenCovered = currentTeam.members.filter((m) => {
+        const mTokens = normalizeNameKey(m.name).split(" ").filter(Boolean);
+        return mTokens.length > 0 && mTokens.every((t) => profileTokens.has(t));
+      });
+      if (tokenCovered.length === 1) {
+        openTeamMember(tokenCovered[0], false);
+        return;
+      }
+    }
+  }
+
+  if (profile.givenName) {
+    const byGiven = matchTeamMembers(currentTeam.members, profile.givenName);
+    if (byGiven.exact) {
+      openTeamMember(byGiven.exact, false);
+      return;
+    }
+    if (byGiven.matches.length === 1) {
+      openTeamMember(byGiven.matches[0], false);
+      return;
+    }
   }
 
   // 3. Usuario no listado: mensaje cálido + prellenar buscador para 1 toque

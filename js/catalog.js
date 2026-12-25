@@ -3,6 +3,9 @@
    4 pedestales, 4 estilos de nieve, 5 placas, 30 mensajes y 16 deseos.
    ========================================================================== */
 
+export const DEFAULT_GOOGLE_CLIENT_ID =
+  "640655920691-8prd2dn0dmf38tnok3gio3082dqirv2e.apps.googleusercontent.com";
+
 export const THEMES = [
   {
     id: "invierno",

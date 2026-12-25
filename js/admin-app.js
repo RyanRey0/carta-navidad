@@ -5,6 +5,7 @@
    ========================================================================== */
 
 import {
+  DEFAULT_GOOGLE_CLIENT_ID,
   THEMES,
   GLOBE_CATEGORIES,
   GLOBE_SCENES,
@@ -57,6 +58,7 @@ const googleClientIdInput = document.getElementById("admin-google-client-id");
 const googleAuthStatus = document.getElementById("google-auth-status");
 const googleOriginCode = document.getElementById("google-origin-code");
 const copyOriginBtn = document.getElementById("copy-origin-btn");
+const resetGoogleIdBtn = document.getElementById("reset-google-id-btn");
 const bulkTextarea = document.getElementById("bulk-textarea");
 const applyBulkBtn = document.getElementById("apply-bulk-btn");
 const loadSampleBtn = document.getElementById("load-sample-btn");
@@ -78,14 +80,16 @@ function showToast(msg, duration = 2600) {
 
 /* ================= ESTADO ================= */
 function createDefaultState() {
-  return assignTeamRoster({
+  const next = assignTeamRoster({
     teamTitle: "Nuestro Equipo",
     sender: "",
     relation: "trabajo",
     seed: `nav${new Date().getFullYear()}`,
-    googleClientId: "",
+    googleClientId: DEFAULT_GOOGLE_CLIENT_ID,
     members: []
   });
+  next.googleAuthDisabled = false;
+  return next;
 }
 
 function loadState() {
@@ -96,14 +100,20 @@ function loadState() {
     if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.members)) {
       return createDefaultState();
     }
-    return assignTeamRoster({
+    const googleAuthDisabled = Boolean(parsed.googleAuthDisabled);
+    const resolvedGoogleId = parsed.googleClientId
+      ? parsed.googleClientId
+      : (googleAuthDisabled ? "" : DEFAULT_GOOGLE_CLIENT_ID);
+    const next = assignTeamRoster({
       teamTitle: parsed.teamTitle || "Nuestro Equipo",
       sender: parsed.sender || "",
       relation: parsed.relation || "trabajo",
       seed: parsed.seed || `nav${new Date().getFullYear()}`,
-      googleClientId: parsed.googleClientId || "",
+      googleClientId: resolvedGoogleId,
       members: parsed.members
     });
+    next.googleAuthDisabled = googleAuthDisabled;
+    return next;
   } catch (err) {
     return createDefaultState();
   }
@@ -465,14 +475,16 @@ function applyBulkLines({ silentIfEmpty = false } = {}) {
     }
     return false;
   }
+  const cleanGid = sanitizeText(googleClientIdInput.value || "", 120);
   state = assignTeamRoster({
     teamTitle: sanitizeText(teamTitleInput.value, 60) || "Nuestro Equipo",
     sender: sanitizeText(senderInput.value, 48),
     relation: relationSelect.value,
     seed: `n${Date.now().toString(36).slice(-5)}`,
-    googleClientId: sanitizeText(googleClientIdInput.value || "", 120),
+    googleClientId: cleanGid,
     members: parsed
   });
+  state.googleAuthDisabled = !cleanGid;
   renderRoster();
   updateApplyButtonLabel();
   showToast(`¡Listo! ${state.members.length} cartas asignadas en un solo enlace.`);
@@ -522,6 +534,7 @@ function init() {
 
   googleClientIdInput.addEventListener("input", () => {
     state.googleClientId = sanitizeText(googleClientIdInput.value, 120);
+    state.googleAuthDisabled = !state.googleClientId;
     refreshShareLinkAndStats();
   });
 
@@ -529,6 +542,16 @@ function init() {
     const origin = googleOriginCode ? googleOriginCode.textContent : window.location.origin;
     copyText(origin, "Origen autorizado copiado.");
   });
+
+  if (resetGoogleIdBtn) {
+    resetGoogleIdBtn.addEventListener("click", () => {
+      googleClientIdInput.value = DEFAULT_GOOGLE_CLIENT_ID;
+      state.googleClientId = DEFAULT_GOOGLE_CLIENT_ID;
+      state.googleAuthDisabled = false;
+      refreshShareLinkAndStats();
+      showToast("Client ID predeterminado restaurado.");
+    });
+  }
 
   bulkTextarea.addEventListener("input", updateApplyButtonLabel);
 
@@ -551,6 +574,7 @@ function init() {
       showToast("Primero agrega integrantes al equipo.");
       return;
     }
+    const prevDisabled = Boolean(state.googleAuthDisabled);
     state = assignTeamRoster({
       teamTitle: state.teamTitle,
       sender: state.sender,
@@ -563,6 +587,7 @@ function init() {
         customNote: m.customNote || ""
       }))
     });
+    state.googleAuthDisabled = prevDisabled;
     renderRoster();
     showToast("Bolas de nieve y temas mezclados sin repetición.");
   });
@@ -647,7 +672,10 @@ function init() {
       const text = await file.text();
       const parsed = JSON.parse(text);
       if (!parsed || !Array.isArray(parsed.members)) throw new Error("Formato inválido");
-      state = assignTeamRoster(parsed);
+      const disabled = Boolean(parsed.googleAuthDisabled);
+      const gid = parsed.googleClientId || (disabled ? "" : DEFAULT_GOOGLE_CLIENT_ID);
+      state = assignTeamRoster({ ...parsed, googleClientId: gid });
+      state.googleAuthDisabled = disabled;
       teamTitleInput.value = state.teamTitle;
       senderInput.value = state.sender;
       relationSelect.value = state.relation;

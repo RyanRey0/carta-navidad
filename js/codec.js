@@ -4,7 +4,17 @@
    - Enlace individual directo: #c=z.<deflate-raw-base64url>  (o #c=u.<raw>)
    ========================================================================== */
 
-import { GLOBE_SCENES, THEMES, GLOBE_BASES, SNOW_STYLES, GLOBE_PLATES, MESSAGES, sanitizeText, hashEmail } from "./catalog.js";
+import {
+  DEFAULT_GOOGLE_CLIENT_ID,
+  GLOBE_SCENES,
+  THEMES,
+  GLOBE_BASES,
+  SNOW_STYLES,
+  GLOBE_PLATES,
+  MESSAGES,
+  sanitizeText,
+  hashEmail
+} from "./catalog.js";
 
 function bytesToBase64Url(bytes) {
   let binary = "";
@@ -98,7 +108,10 @@ function clampIdx(val, max) {
 export async function encodeTeamHash(roster) {
   const members = Array.isArray(roster.members) ? roster.members : [];
   const seed = sanitizeText(String(roster.seed || "nav2026"), 24) || "nav2026";
-  const googleClientId = sanitizeText(String(roster.googleClientId || ""), 120);
+  const hasExplicitGid = Object.prototype.hasOwnProperty.call(roster || {}, "googleClientId");
+  const googleClientId = hasExplicitGid
+    ? sanitizeText(String(roster.googleClientId || ""), 120)
+    : DEFAULT_GOOGLE_CLIENT_ID;
 
   const memberTuples = [];
   for (let i = 0; i < members.length; i++) {
@@ -129,7 +142,9 @@ export async function encodeTeamHash(roster) {
     s: seed,
     m: memberTuples
   };
-  if (googleClientId) {
+  if (googleClientId === "") {
+    compact.gid = "off";
+  } else if (googleClientId !== DEFAULT_GOOGLE_CLIENT_ID) {
     compact.gid = googleClientId;
   }
   const payload = await encodeCompactObject(compact);
@@ -143,12 +158,18 @@ export async function decodeTeamHash(hashStr) {
   if (!obj || !Array.isArray(obj.m)) return null;
   const relation = MESSAGES[obj.r] ? obj.r : "trabajo";
   const poolLen = MESSAGES[relation].length;
+  let googleClientId = DEFAULT_GOOGLE_CLIENT_ID;
+  if (obj.gid === "off") {
+    googleClientId = "";
+  } else if (typeof obj.gid === "string" && obj.gid.trim()) {
+    googleClientId = sanitizeText(obj.gid, 120);
+  }
   return {
     teamTitle: sanitizeText(obj.t || "Nuestro Equipo", 60) || "Nuestro Equipo",
     sender: sanitizeText(obj.f || "", 48),
     relation,
     seed: sanitizeText(String(obj.s || "nav2026"), 24) || "nav2026",
-    googleClientId: sanitizeText(typeof obj.gid === "string" ? obj.gid : "", 120),
+    googleClientId,
     members: obj.m
       .filter((row) => Array.isArray(row) && typeof row[0] === "string" && row[0].trim().length > 0)
       .map((row) => ({

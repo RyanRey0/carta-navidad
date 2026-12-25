@@ -31,7 +31,7 @@
       <div class="share-box-head">
         <div>
           <h2 class="admin-panel-title">Un solo enlace para todo tu equipo</h2>
-          <p class="admin-panel-desc">No necesitas enviar 16 enlaces distintos: comparte este único enlace en tu grupo y cada persona se identificará en la lista para recibir la carta y bola de nieve que le toca.</p>
+          <p class="admin-panel-desc">No necesitas enviar 16 enlaces distintos: comparte este único enlace en tu grupo y cada persona se identificará con Google o eligiendo su nombre para recibir la carta y bola de nieve que le toca.</p>
         </div>
         <span id="share-badge" class="share-badge">0 personas · agrega nombres</span>
       </div>
@@ -86,11 +86,11 @@
         <details id="google-auth-details" class="google-setup-details">
           <summary class="google-setup-summary">
             <span>Identificación con “Continuar con Google”</span>
-            <span id="google-auth-status" class="google-status-pill">Opcional</span>
+            <span id="google-auth-status" class="google-status-pill is-active">Activo en enlace</span>
           </summary>
           <div class="google-setup-body">
             <p class="admin-panel-desc">
-              Con un <strong>Client ID de Google</strong>, cada persona toca “Continuar con Google” y la carta reconoce automáticamente su correo (guardado como huella cifrada, nunca en texto plano dentro del enlace).
+              El <strong>Client ID de Google</strong> para <code>https://ryanrey0.github.io</code> ya viene preconfigurado y activo automáticamente en cada enlace. Cada persona toca “Continuar con Google” y su correo se compara como huella cifrada (nunca en texto plano). Puedes borrarlo para ocultar el botón o reemplazarlo por otro Client ID.
             </p>
             <div class="field">
               <label for="admin-google-client-id">Google OAuth Client ID</label>
@@ -104,6 +104,7 @@
               <div class="google-origin-row">
                 <code id="google-origin-code">https://ryanrey0.github.io</code>
                 <button id="copy-origin-btn" class="btn btn-quiet btn-sm" type="button">Copiar origen</button>
+                <button id="reset-google-id-btn" class="btn btn-quiet btn-sm" type="button">Restaurar predeterminado</button>
               </div>
               <p class="google-setup-note">
                 Si alguien abre el enlace dentro del navegador interno de WhatsApp, verá una guía rápida para abrirlo en Chrome/Safari o elegir su nombre en la lista.
