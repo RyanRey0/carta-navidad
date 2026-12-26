@@ -6,6 +6,7 @@ Experiencia web interactiva y personalizada en español para compartir con un eq
 
 - **Carta / enlace del equipo:** https://ryanrey0.github.io/carta-navidad/
 - **Panel de administrador:** https://ryanrey0.github.io/carta-navidad/admin.html
+- **Historia 1080p (Reel vertical):** https://ryanrey0.github.io/carta-navidad/historia.html
 
 ## Qué incluye
 
@@ -18,4 +19,5 @@ Experiencia web interactiva y personalizada en español para compartir con un eq
 - **Presentación vertical `9:16` lista para redes sociales** con dos descargas:
   - **Imagen PNG (`1080 × 1920`)**
   - **Video animado de 8 segundos (`720 × 1280`, 30 fps)** vía `MediaRecorder` desde la apertura del sobre lacrado hasta las escenas animadas (MP4 cuando el navegador lo soporta, con respaldo WebM)
+- **Historia 1080p (`/historia.html`)**: video vertical `1080 × 1920` que abre el sobre **Para Ti**, recorre las **20 bolas de nieve animadas** en carrusel horizontal con sus mensajes y principios clásicos de animación (anticipación, aplastar/estirar, inercia, arcos y paralaje), y cierra con un mensaje genérico firmado **Con cariño, Bryan**, con modo pantalla limpia y exportación directa en 1080p.
 - **Panel de administrador (`/admin.html`)**: pega la lista del equipo (`Nombre`, `Nombre | correo@gmail.com | dedicatoria opcional`), mezcla o personaliza bolas de nieve, colores y mensajes con miniaturas en vivo, exporta/importa respaldo JSON y copia **un único enlace comprimido (`#e=...`)** con acceso privado vía Google o búsqueda por nombre.

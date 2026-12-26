@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="invierno">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Historia vertical 1080×1920 lista para publicar en Estados, Reels y TikTok: apertura del sobre Para Ti, carrusel horizontal animado de las 20 bolas de nieve con sus mensajes y cierre firmado con cariño por Bryan.">
+  <meta name="theme-color" content="#101d28">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101d28'/%3E%3Cpath d='M16 4l2.7 8.4L27 15l-8.3 2.6L16 26l-2.7-8.4L5 15l8.3-2.6L16 4z' fill='%23e2c16b'/%3E%3C/svg%3E">
+  <title>Historia 1080p — Colección de Bolas de Nieve</title>
+  <link rel="stylesheet" href="./styles.css?v=20261225">
+  <link rel="stylesheet" href="./story.css?v=20261226">
+</head>
+<body class="story-page">
+  <canvas id="ambient-canvas" aria-hidden="true"></canvas>
+
+  <main class="story-shell">
+    <header class="story-header">
+      <div>
+        <p class="story-eyebrow">Historia / Reel vertical · 1080 × 1920</p>
+        <h1 class="story-title">Colección animada de Navidad</h1>
+        <p class="story-subtitle">
+          Abre el sobre <strong>Para Ti</strong>, recorre las <strong>20 bolas de nieve animadas</strong> en carrusel horizontal con sus mensajes y cierra con una dedicatoria universal firmada <strong>con cariño, Bryan</strong>.
+        </p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-quiet btn-sm" href="./" target="_blank" rel="noopener">Carta interactiva ↗</a>
+        <a class="btn btn-quiet btn-sm" href="./admin.html" target="_blank" rel="noopener">Panel admin ↗</a>
+      </div>
+    </header>
+
+    <div class="story-studio">
+      <!-- LEFT COLUMN: 9:16 1080×1920 STAGE & PLAYBACK -->
+      <section class="reel-stage-wrap" aria-label="Reproductor vertical 1080p">
+        <div class="reel-canvas-frame">
+          <canvas
+            id="story-canvas"
+            class="reel-canvas"
+            width="1080"
+            height="1920"
+            data-act="envelope"
+            data-globe-index="-1"
+            aria-label="Animación vertical de Navidad en resolución 1080 por 1920"
+          ></canvas>
+
+          <div id="reel-loading" class="reel-loading" role="status" aria-live="polite">
+            <div class="reel-spinner" aria-hidden="true"></div>
+            <p class="reel-loading-title">Preparando las 20 bolas de nieve…</p>
+            <p id="reel-loading-text" class="reel-loading-text">0 / 20 escenas listas</p>
+            <div class="reel-loading-track">
+              <div id="reel-loading-fill" class="reel-loading-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="reel-controls">
+          <div class="reel-transport">
+            <div class="reel-transport-group">
+              <button id="play-pause-btn" class="btn btn-primary btn-sm play-btn" type="button" disabled>
+                Reproducir
+              </button>
+              <button id="replay-btn" class="icon-btn" type="button" title="Reiniciar desde el sobre" aria-label="Reiniciar desde el sobre" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+              </button>
+            </div>
+            <div class="reel-transport-group">
+              <button id="prev-globe-btn" class="icon-btn" type="button" title="Bola anterior" aria-label="Bola anterior" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="15 18 9 12 15 6"/>
+                </svg>
+              </button>
+              <button id="next-globe-btn" class="icon-btn" type="button" title="Siguiente bola" aria-label="Siguiente bola" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="9 18 15 12 9 6"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <input
+            id="reel-scrubber"
+            class="reel-scrubber"
+            type="range"
+            min="0"
+            max="46"
+            step="0.02"
+            value="0"
+            aria-label="Línea de tiempo de la historia"
+            disabled
+          >
+
+          <div class="reel-status-row">
+            <span id="reel-act-badge" class="reel-act-badge">Acto 1 · Sobre Para Ti</span>
+            <span id="reel-time-label" class="reel-time-label">0:00 / 0:46</span>
+          </div>
+
+          <div class="chapter-pills" role="group" aria-label="Saltar a capítulo">
+            <button id="jump-envelope-btn" class="chapter-pill is-active" type="button" disabled>1. Sobre</button>
+            <button id="jump-carousel-btn" class="chapter-pill" type="button" disabled>2. 20 bolas</button>
+            <button id="jump-finale-btn" class="chapter-pill" type="button" disabled>3. Final Bryan</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN: EXPORT, CUSTOMIZATION & ANIMATION NOTES -->
+      <div class="reel-panel-stack">
+        <section class="admin-panel" aria-label="Exportación de video 1080p">
+          <h2 class="admin-panel-title">Exportar video 1080p para Historias</h2>
+          <p class="admin-panel-desc">
+            Graba directamente el lienzo nativo en <strong>Full HD vertical (1080 × 1920, 30 fps)</strong> sin recortes ni barras del navegador. Si prefieres capturar pantalla manualmente, activa el modo limpio.
+          </p>
+
+          <div class="reel-spec-strip">
+            <span class="spec-chip">Resolución <strong>1080 × 1920</strong></span>
+            <span class="spec-chip">Ritmo <strong id="spec-duration">46 s</strong></span>
+            <span class="spec-chip">Escenas <strong>20 bolas + sobre + cierre</strong></span>
+          </div>
+
+          <div class="export-actions">
+            <div class="export-btn-row">
+              <button id="export-video-btn" class="btn btn-primary" type="button" disabled>
+                Exportar video 1080p (9:16)
+              </button>
+              <button id="clean-mode-btn" class="btn btn-ghost" type="button" disabled>
+                Modo pantalla limpia
+              </button>
+            </div>
+
+            <div id="export-progress-box" class="export-progress-box" hidden>
+              <div class="export-progress-head">
+                <span id="export-progress-label">Grabando historia 1080p… 0%</span>
+                <button id="cancel-export-btn" class="btn btn-quiet btn-sm" type="button">Cancelar</button>
+              </div>
+              <div class="video-progress-track">
+                <div id="export-progress-fill" class="video-progress-fill"></div>
+              </div>
+              <p id="export-progress-hint" class="export-progress-hint">
+                La grabación corre en tiempo real para conservar las físicas de nieve y animaciones a 30 fps. Mantén esta pestaña visible.
+              </p>
+            </div>
+
+            <div id="export-result-box" class="export-result-box" hidden>
+              <video id="export-preview-video" class="export-preview-video" autoplay loop muted playsinline controls></video>
+              <p id="export-video-meta" class="export-video-meta"></p>
+              <div class="export-result-actions">
+                <button id="export-share-btn" class="btn btn-primary" type="button" hidden>
+                  Compartir en redes
+                </button>
+                <button id="export-download-btn" class="btn btn-primary" type="button">
+                  Descargar video 1080p
+                </button>
+              </div>
+            </div>
+
+            <p id="export-status" class="export-status" hidden></p>
+          </div>
+        </section>
+
+        <section class="admin-panel" aria-label="Personalizar historia">
+          <h2 class="admin-panel-title">Personalización rápida</h2>
+          <p class="admin-panel-desc">Ajusta la velocidad, qué mensaje aparece debajo de cada bola y los textos de apertura y cierre.</p>
+
+          <div class="two-col" style="margin-top: 12px;">
+            <div class="field">
+              <label for="reel-pace-select">Ritmo del video</label>
+              <select id="reel-pace-select">
+                <option value="rapido">Rápido (~32 s · ideal Historias)</option>
+                <option value="historia" selected>Historia (~46 s · equilibrado)</option>
+                <option value="pausado">Pausado (~61 s · lectura larga)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="reel-msg-mode-select">Mensaje bajo cada bola</label>
+              <select id="reel-msg-mode-select">
+                <option value="wishes" selected>20 deseos breves</option>
+                <option value="trabajo">20 mensajes completos</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="two-col">
+            <div class="field">
+              <label for="reel-to-input">Destinatario del sobre</label>
+              <input id="reel-to-input" type="text" maxlength="28" value="Ti" placeholder="Ti">
+            </div>
+            <div class="field">
+              <label for="reel-sender-input">Firma final</label>
+              <input id="reel-sender-input" type="text" maxlength="32" value="Bryan" placeholder="Bryan">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="reel-closing-input">Mensaje genérico de cierre</label>
+            <textarea id="reel-closing-input" rows="3" maxlength="320">Que esta Navidad regale calma a tus días, salud para ti y los tuyos, y momentos sinceros para recordar. Que el nuevo año nos traiga nuevos retos, alegrías compartidas y razones bonitas para seguir creciendo.</textarea>
+          </div>
+        </section>
+
+        <section class="admin-panel" aria-label="Principios de animación aplicados">
+          <h2 class="admin-panel-title">Principios de animación aplicados</h2>
+          <ul class="principles-list">
+            <li><strong>Anticipación</strong>Compresión del sello de cera antes de romperse y leve retroceso previo al deslizamiento del carrusel.</li>
+            <li><strong>Aplastar y estirar</strong>Aterrizaje elástico del sobre y estiramiento horizontal que conserva volumen durante cada impulso.</li>
+            <li><strong>Inercia y rebote</strong>Solapa con sobreimpulso, balanceo pendular de cada esfera al frenar y remolino interno de nieve.</li>
+            <li><strong>Arcos y paralaje</strong>Trayectoria parabólica del carrusel, chispas con gravedad y fondo de estrellas, bokeh y nieve en 3 planos.</li>
+            <li><strong>Escenificación y ritmo</strong>20 escenas agrupadas (Perú incl. Arequipa, Mundo y Clásicas) con placas legibles dentro de zonas seguras 9:16.</li>
+            <li><strong>Acción secundaria</strong>Escarcha disolviéndose, tren, cóndor, trineo, faro y auroras activos junto al brillo dorado sobre la firma.</li>
+          </ul>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div id="clean-exit-bar" class="clean-exit-bar" hidden>
+    <button id="clean-replay-btn" class="btn btn-quiet btn-sm" type="button">Reiniciar</button>
+    <button id="clean-exit-btn" class="btn btn-primary btn-sm" type="button">Salir</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="./js/story-reel.js?v=20261226"></script>
+</body>
+</html>
