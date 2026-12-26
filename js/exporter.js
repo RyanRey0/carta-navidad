@@ -1,9 +1,9 @@
 /* ==========================================================================
    Exportador vertical 9:16:
    - Imagen PNG de alta resolución (1080 × 1920)
-   - Video animado de 8 segundos (720 × 1280 @ 30 fps) vía MediaRecorder
-     (MP4 preferente con fallback WebM), iniciando con la apertura del sobre
-     lacrado y continuando con las capas animadas de la bola de nieve.
+   - Video animado de 8 segundos (720 × 1280 @ 30 fps) vía WebCodecs H.264
+     MP4 Fast-Start (con respaldo MediaRecorder sin fragmentación), iniciando
+     con la apertura del sobre lacrado y continuando con las capas animadas.
    ========================================================================== */
 
 import { SNOW_STYLES, WISHES, hashString, mulberry32 } from "./catalog.js";
@@ -13,6 +13,7 @@ import {
   computeGlobeActorTransform,
   drawGlobeSceneFx
 } from "./globe-anim.js";
+import { encodeCanvasToMp4 } from "./mp4-muxer.js?v=20261226b";
 
 const DISPLAY_FONT = '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
 const UI_FONT = '"Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
@@ -941,7 +942,10 @@ export function pickSupportedVideoMime() {
     return "";
   }
   const candidates = [
-    "video/mp4;codecs=avc1.42E01E",
+    "video/mp4;codecs=avc1.640028",
+    "video/mp4;codecs=avc1.4D4028",
+    "video/mp4;codecs=avc1.420028",
+    "video/mp4;codecs=avc1.64002A",
     "video/mp4;codecs=avc1",
     "video/mp4",
     "video/webm;codecs=vp9",
@@ -965,8 +969,10 @@ export async function renderStoryVideoBlob({
   durationMs = 8000,
   onProgress
 }) {
-  if (typeof MediaRecorder === "undefined") {
-    throw new Error("Tu navegador no admite grabar video (MediaRecorder). Prueba en Chrome, Safari o Edge actualizado.");
+  const hasWebCodecs = typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined";
+  const hasRecorder = typeof MediaRecorder !== "undefined";
+  if (!hasWebCodecs && !hasRecorder) {
+    throw new Error("Tu navegador no admite grabar video (WebCodecs/MediaRecorder). Prueba en Chrome, Safari o Edge actualizado.");
   }
 
   const W = 720;
@@ -974,7 +980,7 @@ export async function renderStoryVideoBlob({
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
-  if (typeof canvas.captureStream !== "function") {
+  if (!hasWebCodecs && typeof canvas.captureStream !== "function") {
     throw new Error("Tu navegador no admite captura de video desde lienzo.");
   }
 
@@ -1074,54 +1080,7 @@ export async function renderStoryVideoBlob({
     gold: baseRng() > 0.55
   }));
 
-  const mimeType = pickSupportedVideoMime();
-  const options = { videoBitsPerSecond: 3_500_000 };
-  if (mimeType) options.mimeType = mimeType;
-
-  const stream = canvas.captureStream(30);
-  let recorder;
-  try {
-    recorder = new MediaRecorder(stream, options);
-  } catch (err) {
-    recorder = new MediaRecorder(stream);
-  }
-
-  const chunks = [];
-  const resolvedMime = recorder.mimeType || mimeType || "video/webm";
-  const resolvedExt = resolvedMime.includes("mp4") ? "mp4" : "webm";
-
-  return new Promise((resolve, reject) => {
-    let settled = false;
-    const fail = (err) => {
-      if (settled) return;
-      settled = true;
-      stream.getTracks().forEach((tr) => tr.stop());
-      reject(err);
-    };
-
-    recorder.ondataavailable = (ev) => {
-      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
-    };
-    recorder.onerror = (ev) => fail(ev.error || new Error("Error al grabar el video animado."));
-    recorder.onstop = () => {
-      if (settled) return;
-      settled = true;
-      stream.getTracks().forEach((tr) => tr.stop());
-      if (chunks.length === 0) {
-        reject(new Error("El video grabado quedó vacío. Intenta nuevamente."));
-        return;
-      }
-      const blob = new Blob(chunks, { type: resolvedMime });
-      if (typeof onProgress === "function") onProgress(100);
-      resolve({
-        blob,
-        mimeType: resolvedMime,
-        ext: resolvedExt,
-        durationSec: Math.round(durationMs / 1000)
-      });
-    };
-
-    const drawFrame = (tSec, dt) => {
+  const drawFrame = (tSec, dt) => {
       // 1. Night backdrop (always visible across all acts)
       ctx.drawImage(nightBgCanvas, 0, 0);
 
@@ -1488,16 +1447,103 @@ export async function renderStoryVideoBlob({
 
         ctx.restore();
       }
+  };
+
+  // Primary path: deterministic Fast-Start H.264 MP4 via WebCodecs (exact 30 fps CFR)
+  if (hasWebCodecs) {
+    try {
+      const fps = 30;
+      const totalFrames = Math.max(1, Math.round((durationMs / 1000) * fps));
+      const encoded = await encodeCanvasToMp4({
+        canvas,
+        width: W,
+        height: H,
+        fps,
+        totalFrames,
+        bitrate: 3_200_000,
+        keyFrameInterval: 60,
+        renderFrameAt: (tSec, dt) => drawFrame(tSec, dt),
+        onProgress: ({ pct }) => {
+          if (typeof onProgress === "function") onProgress(pct);
+        }
+      });
+      if (encoded && !encoded.cancelled) {
+        if (typeof onProgress === "function") onProgress(100);
+        return {
+          blob: encoded.blob,
+          mimeType: encoded.mimeType,
+          ext: encoded.ext,
+          durationSec: Math.round(encoded.durationSec)
+        };
+      }
+    } catch (err) {
+      if (!hasRecorder || typeof canvas.captureStream !== "function") {
+        throw err;
+      }
+    }
+  }
+
+  // Fallback: non-fragmented MediaRecorder (no timeslice -> single complete container)
+  if (!hasRecorder || typeof canvas.captureStream !== "function") {
+    throw new Error("Tu navegador no admite grabar video (WebCodecs/MediaRecorder). Prueba en Chrome, Safari o Edge actualizado.");
+  }
+
+  const mimeType = pickSupportedVideoMime();
+  const options = { videoBitsPerSecond: 3_200_000 };
+  if (mimeType) options.mimeType = mimeType;
+
+  const stream = canvas.captureStream(30);
+  let recorder;
+  try {
+    recorder = new MediaRecorder(stream, options);
+  } catch (err) {
+    recorder = new MediaRecorder(stream);
+  }
+
+  const chunks = [];
+  const resolvedMime = recorder.mimeType || mimeType || "video/webm";
+  const resolvedExt = resolvedMime.includes("mp4") ? "mp4" : "webm";
+
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    const fail = (err) => {
+      if (settled) return;
+      settled = true;
+      stream.getTracks().forEach((tr) => tr.stop());
+      reject(err);
     };
 
-    // Paint initial frame before starting recorder so frame 0 is never blank
+    recorder.ondataavailable = (ev) => {
+      if (ev.data && ev.data.size > 0) chunks.push(ev.data);
+    };
+    recorder.onerror = (ev) => fail(ev.error || new Error("Error al grabar el video animado."));
+    recorder.onstop = () => {
+      if (settled) return;
+      settled = true;
+      stream.getTracks().forEach((tr) => tr.stop());
+      if (chunks.length === 0) {
+        reject(new Error("El video grabado quedó vacío. Intenta nuevamente."));
+        return;
+      }
+      const blob = new Blob(chunks, { type: resolvedMime });
+      if (typeof onProgress === "function") onProgress(100);
+      resolve({
+        blob,
+        mimeType: resolvedMime,
+        ext: resolvedExt,
+        durationSec: Math.round(durationMs / 1000)
+      });
+    };
+
+    videoMotionPhase = 0;
     drawFrame(0, 0.033);
     if (typeof onProgress === "function") onProgress(2);
 
     const startTime = performance.now();
     let lastTime = startTime;
     try {
-      recorder.start(250);
+      // Without timeslice, MediaRecorder emits one complete non-fragmented file
+      recorder.start();
     } catch (err) {
       fail(err);
       return;

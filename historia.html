@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="description" content="Historia vertical 1080×1920 lista para publicar en Estados, Reels y TikTok: apertura del sobre Para Ti, carrusel horizontal animado de las 20 bolas de nieve con sus mensajes y cierre firmado con cariño por Bryan.">
+  <meta name="description" content="Historia vertical 1080×1920 al compás de 162 BPM lista para publicar en Estados, Reels y TikTok: apertura del sobre Para Ti, carrusel horizontal animado de las 20 bolas de nieve con sus mensajes y cierre firmado con cariño por Bryan.">
   <meta name="theme-color" content="#101d28">
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23101d28'/%3E%3Cpath d='M16 4l2.7 8.4L27 15l-8.3 2.6L16 26l-2.7-8.4L5 15l8.3-2.6L16 4z' fill='%23e2c16b'/%3E%3C/svg%3E">
   <title>Historia 1080p — Colección de Bolas de Nieve</title>
   <link rel="stylesheet" href="./styles.css?v=20261225">
-  <link rel="stylesheet" href="./story.css?v=20261226">
+  <link rel="stylesheet" href="./story.css?v=20261226b">
 </head>
 <body class="story-page">
   <canvas id="ambient-canvas" aria-hidden="true"></canvas>
@@ -84,7 +84,7 @@
             class="reel-scrubber"
             type="range"
             min="0"
-            max="46"
+            max="44.44"
             step="0.02"
             value="0"
             aria-label="Línea de tiempo de la historia"
@@ -92,8 +92,11 @@
           >
 
           <div class="reel-status-row">
-            <span id="reel-act-badge" class="reel-act-badge">Acto 1 · Sobre Para Ti</span>
-            <span id="reel-time-label" class="reel-time-label">0:00 / 0:46</span>
+            <span class="reel-badge-wrap">
+              <span id="beat-dot" class="beat-dot" aria-hidden="true"></span>
+              <span id="reel-act-badge" class="reel-act-badge">Acto 1 · Sobre Para Ti</span>
+            </span>
+            <span id="reel-time-label" class="reel-time-label">0:00 / 0:44</span>
           </div>
 
           <div class="chapter-pills" role="group" aria-label="Saltar a capítulo">
@@ -109,13 +112,13 @@
         <section class="admin-panel" aria-label="Exportación de video 1080p">
           <h2 class="admin-panel-title">Exportar video 1080p para Historias</h2>
           <p class="admin-panel-desc">
-            Graba directamente el lienzo nativo en <strong>Full HD vertical (1080 × 1920, 30 fps)</strong> sin recortes ni barras del navegador. Si prefieres capturar pantalla manualmente, activa el modo limpio.
+            Codifica directamente el lienzo nativo en <strong>MP4 Full HD (1080 × 1920, 30 fps constantes, Fast-Start)</strong> sin cortes ni barras del navegador. Si prefieres capturar pantalla manualmente, activa el modo limpio.
           </p>
 
           <div class="reel-spec-strip">
             <span class="spec-chip">Resolución <strong>1080 × 1920</strong></span>
-            <span class="spec-chip">Ritmo <strong id="spec-duration">46 s</strong></span>
-            <span class="spec-chip">Escenas <strong>20 bolas + sobre + cierre</strong></span>
+            <span class="spec-chip">Duración <strong id="spec-duration">44.4 s</strong></span>
+            <span class="spec-chip">Compás <strong id="spec-bpm">162 BPM (4/4)</strong></span>
           </div>
 
           <div class="export-actions">
@@ -130,14 +133,14 @@
 
             <div id="export-progress-box" class="export-progress-box" hidden>
               <div class="export-progress-head">
-                <span id="export-progress-label">Grabando historia 1080p… 0%</span>
+                <span id="export-progress-label">Codificando MP4 1080p… 0%</span>
                 <button id="cancel-export-btn" class="btn btn-quiet btn-sm" type="button">Cancelar</button>
               </div>
               <div class="video-progress-track">
                 <div id="export-progress-fill" class="video-progress-fill"></div>
               </div>
               <p id="export-progress-hint" class="export-progress-hint">
-                La grabación corre en tiempo real para conservar las físicas de nieve y animaciones a 30 fps. Mantén esta pestaña visible.
+                Codificación cuadro a cuadro en MP4 1080p a 30 fps constantes con encabezado Fast-Start (sin cortes ni trabas).
               </p>
             </div>
 
@@ -160,24 +163,29 @@
 
         <section class="admin-panel" aria-label="Personalizar historia">
           <h2 class="admin-panel-title">Personalización rápida</h2>
-          <p class="admin-panel-desc">Ajusta la velocidad, qué mensaje aparece debajo de cada bola y los textos de apertura y cierre.</p>
+          <p class="admin-panel-desc">Ajusta el compás (BPM), la velocidad, qué mensaje aparece debajo de cada bola y los textos de apertura y cierre.</p>
 
           <div class="two-col" style="margin-top: 12px;">
             <div class="field">
               <label for="reel-pace-select">Ritmo del video</label>
               <select id="reel-pace-select">
-                <option value="rapido">Rápido (~32 s · ideal Historias)</option>
-                <option value="historia" selected>Historia (~46 s · equilibrado)</option>
-                <option value="pausado">Pausado (~61 s · lectura larga)</option>
+                <option value="rapido">Rápido (~25 s · ½ compás/bola)</option>
+                <option value="historia" selected>Historia (~44 s · 1 compás/bola · 162 BPM)</option>
+                <option value="pausado">Pausado (~59 s · 6 tiempos/bola)</option>
               </select>
             </div>
             <div class="field">
-              <label for="reel-msg-mode-select">Mensaje bajo cada bola</label>
-              <select id="reel-msg-mode-select">
-                <option value="wishes" selected>20 deseos breves</option>
-                <option value="trabajo">20 mensajes completos</option>
-              </select>
+              <label for="reel-bpm-input">Compás (BPM)</label>
+              <input id="reel-bpm-input" type="number" min="60" max="220" step="1" value="162">
             </div>
+          </div>
+
+          <div class="field">
+            <label for="reel-msg-mode-select">Mensaje bajo cada bola</label>
+            <select id="reel-msg-mode-select">
+              <option value="wishes" selected>20 deseos breves</option>
+              <option value="trabajo">20 mensajes completos</option>
+            </select>
           </div>
 
           <div class="two-col">
@@ -204,7 +212,7 @@
             <li><strong>Aplastar y estirar</strong>Aterrizaje elástico del sobre y estiramiento horizontal que conserva volumen durante cada impulso.</li>
             <li><strong>Inercia y rebote</strong>Solapa con sobreimpulso, balanceo pendular de cada esfera al frenar y remolino interno de nieve.</li>
             <li><strong>Arcos y paralaje</strong>Trayectoria parabólica del carrusel, chispas con gravedad y fondo de estrellas, bokeh y nieve en 3 planos.</li>
-            <li><strong>Escenificación y ritmo</strong>20 escenas agrupadas (Perú incl. Arequipa, Mundo y Clásicas) con placas legibles dentro de zonas seguras 9:16.</li>
+            <li><strong>Compás 162 BPM</strong>1 compás (4 tiempos) por bola aterrizando en el tiempo 1, pulso sutil de la esfera y brillo sincronizado.</li>
             <li><strong>Acción secundaria</strong>Escarcha disolviéndose, tren, cóndor, trineo, faro y auroras activos junto al brillo dorado sobre la firma.</li>
           </ul>
         </section>
@@ -219,6 +227,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script type="module" src="./js/story-reel.js?v=20261226"></script>
+  <script type="module" src="./js/story-reel.js?v=20261226b"></script>
 </body>
 </html>

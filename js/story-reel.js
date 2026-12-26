@@ -1,10 +1,11 @@
 /* ==========================================================================
    Historia / Reel Vertical 1080 × 1920 (9:16) — Colección de 20 Bolas de Nieve
+   Sincronizado al compás de 162 BPM (4/4, 30 compases ≈ 44.4 s en modo Historia).
    Acto 1: Apertura del sobre lacrado "Para Ti"
    Acto 2: Carrusel horizontal animado de las 20 bolas con mensaje debajo
    Acto 3: Cierre genérico de Navidad firmado "Con cariño, Bryan"
    Incluye principios clásicos de animación, modo pantalla limpia y
-   exportación nativa 1080p vía MediaRecorder (MP4 preferente / WebM).
+   codificación MP4 Fast-Start 1080p @ 30 fps CFR vía WebCodecs H.264.
    ========================================================================== */
 
 import {
@@ -30,7 +31,8 @@ import {
   loadInlineSvgImage,
   getBaseCanvasPalette,
   pickSupportedVideoMime
-} from "./exporter.js?v=20261225c";
+} from "./exporter.js?v=20261226b";
+import { encodeCanvasToMp4 } from "./mp4-muxer.js?v=20261226b";
 
 const W = 1080;
 const H = 1920;
@@ -39,6 +41,8 @@ const YEAR = new Date().getFullYear();
 
 const DISPLAY_FONT = '"Iowan Old Style", "Palatino Linotype", "Book Antiqua", Palatino, Georgia, serif';
 const UI_FONT = '"Avenir Next", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+
+const DEFAULT_BPM = 162;
 
 const DEFAULT_CLOSING_MESSAGE =
   "Que esta Navidad regale calma a tus días, salud para ti y los tuyos, y momentos sinceros para recordar. Que el nuevo año nos traiga nuevos retos, alegrías compartidas y razones bonitas para seguir creciendo.";
@@ -76,11 +80,12 @@ const CATEGORY_LABELS = {
   clasica: "CLÁSICAS"
 };
 
-// Ritmos disponibles (en segundos)
+// Ritmos expresados en tiempos exactos (4 tiempos = 1 compás 4/4)
+// A 162 BPM: rapido = 68 tiempos (~25.2 s), historia = 120 tiempos (30 compases ≈ 44.4 s), pausado = 160 tiempos (~59.3 s)
 const PACE_PRESETS = {
-  rapido: { act1Dur: 3.2, slotDur: 1.18, slideDur: 0.44, act3Dur: 4.8 },
-  historia: { act1Dur: 3.4, slotDur: 1.85, slideDur: 0.56, act3Dur: 5.6 },
-  pausado: { act1Dur: 3.6, slotDur: 2.55, slideDur: 0.64, act3Dur: 6.0 }
+  rapido: { act1Beats: 12, beatsPerGlobe: 2, slideBeats: 0.9, act3Beats: 16 },
+  historia: { act1Beats: 16, beatsPerGlobe: 4, slideBeats: 1.2, act3Beats: 24 },
+  pausado: { act1Beats: 16, beatsPerGlobe: 6, slideBeats: 1.4, act3Beats: 24 }
 };
 
 // Desfase inicial de motionPhase para que los actores en movimiento crucen el centro durante el hold
@@ -571,8 +576,11 @@ const exportShareBtn = document.getElementById("export-share-btn");
 const exportDownloadBtn = document.getElementById("export-download-btn");
 const exportStatus = document.getElementById("export-status");
 const specDuration = document.getElementById("spec-duration");
+const specBpm = document.getElementById("spec-bpm");
+const beatDot = document.getElementById("beat-dot");
 
 const paceSelect = document.getElementById("reel-pace-select");
+const bpmInput = document.getElementById("reel-bpm-input");
 const msgModeSelect = document.getElementById("reel-msg-mode-select");
 const toInput = document.getElementById("reel-to-input");
 const senderInput = document.getElementById("reel-sender-input");
@@ -666,6 +674,7 @@ const state = {
   exporting: false,
   tSec: 0,
   lastRafTs: 0,
+  bpm: DEFAULT_BPM,
   paceKey: "historia",
   msgMode: "wishes",
   recipientText: "Ti",
@@ -680,13 +689,60 @@ const state = {
   toastTimer: null
 };
 
+function getBeatState(tSec, bpm = state.bpm) {
+  const safeBpm = Math.max(60, Math.min(220, Number(bpm) || DEFAULT_BPM));
+  const beatDur = 60 / safeBpm;
+  const barDur = beatDur * 4;
+  const beatFloat = Math.max(0, tSec / beatDur);
+  const beatIndex = Math.floor(beatFloat);
+  const beatFrac = beatFloat - beatIndex;
+  const beatInBar = beatIndex % 4;
+  const beatHit = Math.exp(-beatFrac * 7.5);
+  const downbeatHit = beatInBar === 0 ? Math.exp(-beatFrac * 6.0) : 0;
+  const halfTimeHit = beatIndex % 2 === 0 ? Math.exp(-beatFrac * 6.5) : 0;
+  return {
+    bpm: safeBpm,
+    beatDur,
+    barDur,
+    beatFloat,
+    beatIndex,
+    beatFrac,
+    beatInBar,
+    beatHit,
+    downbeatHit,
+    halfTimeHit
+  };
+}
+
 function getTiming() {
   const preset = PACE_PRESETS[state.paceKey] || PACE_PRESETS.historia;
-  const holdDur = preset.slotDur - preset.slideDur;
-  const act2Dur = slides.length * preset.slotDur;
-  const act2End = preset.act1Dur + act2Dur;
-  const totalDur = act2End + preset.act3Dur;
-  return { ...preset, holdDur, act2Dur, act2End, totalDur };
+  const bpm = Math.max(60, Math.min(220, Number(state.bpm) || DEFAULT_BPM));
+  const beatDur = 60 / bpm;
+  const barDur = beatDur * 4;
+  const act1Dur = preset.act1Beats * beatDur;
+  const slotDur = preset.beatsPerGlobe * beatDur;
+  const slideDur = preset.slideBeats * beatDur;
+  const holdDur = slotDur - slideDur;
+  const act2Dur = slides.length * slotDur;
+  const act2End = act1Dur + act2Dur;
+  const act3Dur = preset.act3Beats * beatDur;
+  const totalDur = act2End + act3Dur;
+  const totalBeats = preset.act1Beats + slides.length * preset.beatsPerGlobe + preset.act3Beats;
+  return {
+    ...preset,
+    bpm,
+    beatDur,
+    barDur,
+    act1Dur,
+    slotDur,
+    slideDur,
+    holdDur,
+    act2Dur,
+    act2End,
+    act3Dur,
+    totalDur,
+    totalBeats
+  };
 }
 
 function showToast(msg) {
@@ -705,20 +761,20 @@ function setExportStatus(msg, isError = false) {
 }
 
 /* ==========================================================================
-   Cálculo de posición y velocidad del carrusel horizontal
+   Cálculo de posición y velocidad del carrusel horizontal (sincronizado a compás)
    ========================================================================== */
 function getCarouselState(tSec, timing) {
   const { act1Dur, slotDur, slideDur, holdDur, act2End } = timing;
   const count = slides.length;
-  const entryLead = 0.34;
-  const entryDur = 0.56;
+  const entryDur = Math.max(0.32, slideDur * 1.15);
+  const entryLead = entryDur * 0.78;
 
   // Antes de la entrada de la bola 0
   if (tSec < act1Dur - entryLead) {
     return { active: false, pos: -1.45, vel: 0, activeIdx: 0, arriveAge: 10, exitProgress: 0 };
   }
 
-  // Entrada de la bola 0 desde la derecha al salir el sobre
+  // Entrada de la bola 0 desde la derecha, aterrizando en el tiempo 1 del compás 5
   if (tSec < act1Dur - entryLead + entryDur) {
     const u = clamp01((tSec - (act1Dur - entryLead)) / entryDur);
     const p = carouselSlideCurve(u);
@@ -749,7 +805,7 @@ function getCarouselState(tSec, timing) {
     };
   }
 
-  // Tránsito regular entre las bolas 0..19
+  // Tránsito regular entre las bolas 0..19 (cada golpe cae en el tiempo 1 de su compás)
   const rel = tSec - act1Dur;
   if (rel <= 0) {
     return { active: true, pos: 0, vel: 0, activeIdx: 0, arriveAge: 10, exitProgress: 0 };
@@ -805,7 +861,7 @@ function sampleSkyPalette(tSec, timing, car) {
 /* ==========================================================================
    Dibujo del cielo con paralaje en 3 planos y encabezado editorial
    ========================================================================== */
-function drawBackdropAndParallax(pal, tSec, carouselVel) {
+function drawBackdropAndParallax(pal, tSec, carouselVel, beat) {
   // Gradiente nocturno interpolado suavemente entre los 20 temas
   const bgGrad = ctx.createLinearGradient(0, 0, W * 0.25, H);
   bgGrad.addColorStop(0, rgbCss(pal.bgDeep));
@@ -814,30 +870,32 @@ function drawBackdropAndParallax(pal, tSec, carouselVel) {
   ctx.fillStyle = bgGrad;
   ctx.fillRect(0, 0, W, H);
 
-  // Halo focal cálido detrás del escenario principal (640 px)
-  const spotGrad = ctx.createRadialGradient(CX, 640, 30, CX, 640, 760);
-  spotGrad.addColorStop(0, rgbCss(pal.accent, 0.2));
-  spotGrad.addColorStop(0.55, rgbCss(pal.accent, 0.05));
+  // Halo focal cálido detrás del escenario principal (respira sutilmente con el compás)
+  const beatGlow = beat ? beat.downbeatHit * 0.08 + beat.halfTimeHit * 0.035 : 0;
+  const spotGrad = ctx.createRadialGradient(CX, 640, 30, CX, 640, 760 + beatGlow * 260);
+  spotGrad.addColorStop(0, rgbCss(pal.accent, 0.2 + beatGlow));
+  spotGrad.addColorStop(0.55, rgbCss(pal.accent, 0.05 + beatGlow * 0.28));
   spotGrad.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = spotGrad;
   ctx.fillRect(0, 0, W, H);
 
   // Halo sutil inferior para dar profundidad
   const lowGlow = ctx.createRadialGradient(CX, 1620, 30, CX, 1620, 560);
-  lowGlow.addColorStop(0, rgbCss(pal.accentStrong, 0.1));
+  lowGlow.addColorStop(0, rgbCss(pal.accentStrong, 0.1 + (beat ? beat.halfTimeHit * 0.03 : 0)));
   lowGlow.addColorStop(1, "rgba(0,0,0,0)");
   ctx.fillStyle = lowGlow;
   ctx.fillRect(0, 0, W, H);
 
   const parallaxOffset = -carouselVel * 22;
+  const starPulse = beat ? 1 + beat.halfTimeHit * 0.22 : 1;
 
   // Plano 1: estrellas lejanas
   for (let i = 0; i < bgStars.length; i++) {
     const st = bgStars[i];
     const sx = ((st.x + parallaxOffset * st.depth) % W + W) % W;
-    const tw = 0.28 + 0.68 * (0.5 + 0.5 * Math.sin(tSec * st.speed + st.phase));
+    const tw = Math.min(1, (0.28 + 0.68 * (0.5 + 0.5 * Math.sin(tSec * st.speed + st.phase))) * (st.gold ? starPulse : 1));
     if (st.r > 3.1 && i % 3 === 0) {
-      drawStar(ctx, sx, st.y, st.r * 1.15, st.gold ? rgbCss(pal.accent) : "#ffffff", tw * 0.8);
+      drawStar(ctx, sx, st.y, st.r * 1.15 * (st.gold && beat ? 1 + beat.downbeatHit * 0.14 : 1), st.gold ? rgbCss(pal.accent) : "#ffffff", tw * 0.8);
     } else {
       ctx.beginPath();
       ctx.arc(sx, st.y, st.r, 0, Math.PI * 2);
@@ -853,24 +911,24 @@ function drawBackdropAndParallax(pal, tSec, carouselVel) {
     const ob = bokehOrbs[i];
     const ox = ((ob.x + ob.driftX * tSec + parallaxOffset * ob.depth) % (W + 220) + (W + 220)) % (W + 220) - 110;
     const oy = ob.y + Math.sin(tSec * 0.55 + ob.phase) * 24;
-    const bGrad = ctx.createRadialGradient(ox, oy, 0, ox, oy, ob.r);
-    bGrad.addColorStop(0, i % 2 === 0 ? rgbCss(pal.accent, ob.alpha) : `rgba(255,248,232,${ob.alpha.toFixed(3)})`);
+    const bGrad = ctx.createRadialGradient(ox, oy, 0, ox, oy, ob.r * (beat ? 1 + beat.downbeatHit * 0.06 : 1));
+    bGrad.addColorStop(0, i % 2 === 0 ? rgbCss(pal.accent, ob.alpha * (beat ? 1 + beat.halfTimeHit * 0.25 : 1)) : `rgba(255,248,232,${ob.alpha.toFixed(3)})`);
     bGrad.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = bGrad;
     ctx.beginPath();
-    ctx.arc(ox, oy, ob.r, 0, Math.PI * 2);
+    ctx.arc(ox, oy, ob.r * (beat ? 1 + beat.downbeatHit * 0.06 : 1), 0, Math.PI * 2);
     ctx.fill();
   }
 
-  // Plano 3: nieve ambiental cercana que reacciona al impulso del carrusel
+  // Plano 3: nieve ambiental cercana que reacciona al impulso del carrusel y al pulso
   for (let i = 0; i < ambientFlakes.length; i++) {
     const f = ambientFlakes[i];
     const fy = ((f.y + f.vy * tSec) % (H + 28)) - 14;
     const fx = ((f.x + f.vx * tSec + Math.sin(tSec * f.freq + f.phase) * 24 + parallaxOffset * f.depth) % W + W) % W;
     ctx.beginPath();
-    ctx.arc(fx, fy, f.r, 0, Math.PI * 2);
+    ctx.arc(fx, fy, f.r * (f.gold && beat ? 1 + beat.halfTimeHit * 0.2 : 1), 0, Math.PI * 2);
     ctx.fillStyle = f.gold ? rgbCss(pal.accent) : "#ffffff";
-    ctx.globalAlpha = f.alpha * (0.72 + 0.28 * Math.sin(tSec * 2.2 + f.phase));
+    ctx.globalAlpha = Math.min(1, f.alpha * (0.72 + 0.28 * Math.sin(tSec * 2.2 + f.phase)) * (f.gold && beat ? 1 + beat.halfTimeHit * 0.2 : 1));
     ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -888,7 +946,7 @@ function drawTopHeader(pal, tSec, timing, car) {
   setLetterSpacing(ctx, "0px");
   ctx.restore();
 
-  // Durante el carrusel: barra de 20 segmentos dorados + contador
+  // Durante el carrusel: barra de 20 segmentos dorados que se llena al compás del slot activo
   const barAlpha = tSec >= timing.act1Dur - 0.15 && tSec < timing.act2End + 0.25
     ? clamp01((tSec - (timing.act1Dur - 0.15)) / 0.35) * clamp01((timing.act2End + 0.25 - tSec) / 0.35)
     : 0;
@@ -900,7 +958,9 @@ function drawTopHeader(pal, tSec, timing, car) {
     const startX = CX - totalW / 2;
     const segY = 198;
     const segH = 6;
-    const activeFloat = clamp01(car.pos / (count - 1)) * (count - 1);
+    const rel = Math.max(0, tSec - timing.act1Dur);
+    const activeSlot = Math.min(count - 1, Math.floor(rel / timing.slotDur));
+    const slotFill = clamp01((rel - activeSlot * timing.slotDur) / timing.slotDur);
 
     ctx.save();
     ctx.globalAlpha = barAlpha;
@@ -910,11 +970,9 @@ function drawTopHeader(pal, tSec, timing, car) {
       ctx.fillStyle = "rgba(255,255,255,0.16)";
       ctx.fill();
 
-      const fill = i < Math.floor(activeFloat)
-        ? 1
-        : (i === Math.floor(activeFloat) ? clamp01(1 - (activeFloat - i) * 0.001) : 0);
+      const fill = i < activeSlot ? 1 : (i === activeSlot ? slotFill : 0);
       if (fill > 0) {
-        drawRoundedRect(ctx, sx, segY, segW * fill, segH, 3);
+        drawRoundedRect(ctx, sx, segY, Math.max(4, segW * fill), segH, 3);
         ctx.fillStyle = i === car.activeIdx ? "#fff2c6" : rgbCss(pal.accent, 0.85);
         ctx.fill();
       }
@@ -936,8 +994,8 @@ function drawTopHeader(pal, tSec, timing, car) {
 /* ==========================================================================
    ACTO 1: Apertura del sobre lacrado "Para Ti"
    ========================================================================== */
-function drawAct1Envelope(pal, tSec, timing) {
-  const { act1Dur } = timing;
+function drawAct1Envelope(pal, tSec, timing, beat) {
+  const { act1Dur, act1Beats, beatDur } = timing;
   if (tSec > act1Dur + 0.05) return;
 
   const envW = 790;
@@ -945,50 +1003,58 @@ function drawAct1Envelope(pal, tSec, timing) {
   const envX = CX - envW / 2;
   const baseEnvY = 940 - envH / 2;
 
-  // Entrada con caída elástica + aplastar y estirar al aterrizar (0.00..0.58s)
-  const dropP = easeOutCubic(tSec / 0.44);
-  let scaleX = 1;
-  let scaleY = 1;
+  const tDropEnd = beatDur * 1.05;
+  const tSealAntStart = beatDur * (act1Beats * 0.3125); // Beat 5 (en 16 tiempos)
+  const tSealPop = beatDur * (act1Beats * 0.4375);      // Beat 7 (en 16 tiempos)
+  const tFlapStart = beatDur * (act1Beats * 0.5625);    // Beat 9 (en 16 tiempos)
+  const tPeekStart = beatDur * (act1Beats * 0.59);      // Justo tras el tiempo 9
+  const tStampFadeStart = tSealPop + beatDur * 0.12;
+
+  // Entrada con caída elástica aterrizando en el Tiempo 1 + respiración rítmica sutil
+  const dropP = easeOutCubic(tSec / tDropEnd);
+  const grooveScale = tSec > tDropEnd && beat ? 1 + beat.halfTimeHit * 0.009 : 1;
+  let scaleX = grooveScale;
+  let scaleY = 1 / grooveScale;
   let offsetY = (1 - dropP) * -170;
 
-  if (tSec >= 0.38 && tSec <= 0.68) {
-    const lt = tSec - 0.38;
+  if (tSec >= tDropEnd * 0.85 && tSec <= tDropEnd + beatDur * 0.9) {
+    const lt = tSec - tDropEnd * 0.85;
     const bounce = Math.sin(lt * 22) * Math.exp(-lt * 10);
-    scaleX = 1 + bounce * 0.048;
-    scaleY = 1 / scaleX;
+    scaleX *= 1 + bounce * 0.05;
+    scaleY /= 1 + bounce * 0.05;
     offsetY += -Math.abs(bounce) * 14;
   }
 
-  // Pequeño retroceso cuando se rompe el sello (0.84..1.14s)
-  if (tSec >= 0.84 && tSec <= 1.2) {
-    const rt = tSec - 0.84;
-    offsetY += Math.sin(rt * 20) * Math.exp(-rt * 9) * 11;
+  // Retroceso cuando estalla el sello en el Tiempo 7
+  if (tSec >= tSealPop && tSec <= tSealPop + beatDur) {
+    const rt = tSec - tSealPop;
+    offsetY += Math.sin(rt * 22) * Math.exp(-rt * 9) * 12;
   }
 
-  // Anticipación antes de salir (últimos ~0.92s del acto)
-  const exitStart = act1Dur - 0.92;
-  let envAlpha = clamp01(tSec / 0.28);
+  // Anticipación antes de salir (~1.6 tiempos antes del compás 5)
+  const exitStart = act1Dur - beatDur * 1.6;
+  let envAlpha = clamp01(tSec / (beatDur * 0.6));
   if (tSec >= exitStart) {
     const eu = clamp01((tSec - exitStart) / (act1Dur - exitStart));
-    if (eu < 0.24) {
-      const a = eu / 0.24;
-      offsetY -= Math.sin(a * Math.PI * 0.5) * 18;
+    if (eu < 0.28) {
+      const a = eu / 0.28;
+      offsetY -= Math.sin(a * Math.PI * 0.5) * 20;
     } else {
-      const p = (eu - 0.24) / 0.76;
-      offsetY += -18 + easeInBack(p, 0.8) * 320;
+      const p = (eu - 0.28) / 0.72;
+      offsetY += -20 + easeInBack(p, 0.8) * 320;
       envAlpha *= clamp01(1 - Math.pow(p, 1.55));
     }
   }
 
   if (envAlpha <= 0.01) return;
 
-  const sealAnticipate = tSec >= 0.62 && tSec < 0.84
-    ? clamp01((tSec - 0.62) / 0.22)
+  const sealAnticipate = tSec >= tSealAntStart && tSec < tSealPop
+    ? clamp01((tSec - tSealAntStart) / Math.max(0.05, tSealPop - tSealAntStart))
     : 0;
-  const sealBreakP = clamp01((tSec - 0.84) / 0.34);
-  const flapP = tSec < 0.96 ? 0 : easeOutBack((tSec - 0.96) / 0.72, 1.35);
-  const peekP = tSec < 1.22 ? 0 : easeOutBack((tSec - 1.22) / 0.84, 0.62);
-  const stampAlpha = tSec <= 0.95 ? envAlpha : envAlpha * clamp01(1 - (tSec - 0.95) / 0.23);
+  const sealBreakP = clamp01((tSec - tSealPop) / (beatDur * 0.92));
+  const flapP = tSec < tFlapStart ? 0 : easeOutBack((tSec - tFlapStart) / (beatDur * 1.75), 1.35);
+  const peekP = tSec < tPeekStart ? 0 : easeOutBack((tSec - tPeekStart) / (beatDur * 2.1), 0.62);
+  const stampAlpha = tSec <= tStampFadeStart ? envAlpha : envAlpha * clamp01(1 - (tSec - tStampFadeStart) / (beatDur * 0.58));
 
   const envY = baseEnvY + offsetY;
   const centerY = envY + envH / 2;
@@ -1214,7 +1280,7 @@ function drawAct1Envelope(pal, tSec, timing) {
     } else if (sealBreakP > 0) {
       sealScale = lerp(0.85, 1.48, easeOutExpo(sealBreakP));
     }
-    const sealAlpha = tSec < 0.84 ? 1 : clamp01(1 - sealBreakP);
+    const sealAlpha = tSec < tSealPop ? 1 : clamp01(1 - sealBreakP);
     const sealR = 58 * sealScale;
 
     if (sealAnticipate > 0) {
@@ -1253,10 +1319,10 @@ function drawAct1Envelope(pal, tSec, timing) {
     ctx.restore();
   }
 
-  // Estallido parabólico de 32 chispas doradas y marfil al romperse el lacre
+  // Estallido parabólico de 32 chispas doradas y marfil al romperse el lacre en el Tiempo 7
   for (let i = 0; i < sealSparks.length; i++) {
     const sp = sealSparks[i];
-    const age = tSec - (0.84 + sp.delay);
+    const age = tSec - (tSealPop + sp.delay);
     if (age <= 0 || age > 1.05) continue;
     const fade = 1 - age / 1.05;
     const sx = sealCx + sp.vx * age;
@@ -1270,7 +1336,7 @@ function drawAct1Envelope(pal, tSec, timing) {
 /* ==========================================================================
    ACTO 2: Carrusel horizontal de las 20 bolas de nieve + placa de mensaje
    ========================================================================== */
-function drawCarouselGlobe(slide, { dist, globeAlpha, tSec, carouselVel, arriveAge, timing }) {
+function drawCarouselGlobe(slide, { dist, globeAlpha, tSec, carouselVel, arriveAge, timing, beat }) {
   const absDist = Math.abs(dist);
   const slotSpacing = 550;
   const gx = CX + dist * slotSpacing;
@@ -1278,10 +1344,12 @@ function drawCarouselGlobe(slide, { dist, globeAlpha, tSec, carouselVel, arriveA
   const arcDip = Math.min(1.5, dist * dist) * 68;
   const gy = 635 + arcDip;
 
-  // Squash & stretch que conserva volumen durante el desplazamiento + balanceo pendular
+  // Squash & stretch que conserva volumen durante el desplazamiento + balanceo pendular + pulso 162 BPM
   const stretch = Math.min(0.052, Math.abs(carouselVel) * 0.015);
-  const scaleX = baseScale * (1 + stretch);
-  const scaleY = baseScale / (1 + stretch);
+  const beatFocus = clamp01(1 - absDist * 1.4);
+  const beatBounce = beat ? (0.022 * beat.downbeatHit + 0.009 * beat.halfTimeHit) * beatFocus : 0;
+  const scaleX = (baseScale * (1 + stretch)) / (1 + beatBounce);
+  const scaleY = (baseScale / (1 + stretch)) * (1 + beatBounce);
 
   const dragTilt = clamp01(Math.abs(carouselVel) / 6) * Math.sign(-carouselVel) * 0.052;
   const settleTilt = absDist < 0.35 && arriveAge < 1.15
@@ -1469,7 +1537,7 @@ function drawCarouselGlobe(slide, { dist, globeAlpha, tSec, carouselVel, arriveA
   ctx.restore();
 }
 
-function drawMessagePlaque(slide, offsetFrac, alpha) {
+function drawMessagePlaque(slide, offsetFrac, alpha, beat) {
   if (!slide || alpha <= 0.01) return;
 
   const shiftX = -offsetFrac * 150;
@@ -1576,7 +1644,14 @@ function drawMessagePlaque(slide, offsetFrac, alpha) {
   ctx.moveTo(CX + 22, divY);
   ctx.lineTo(CX + lineHalf, divY);
   ctx.stroke();
-  drawStar(ctx, CX, divY, 7.5 * (0.65 + 0.35 * alpha), rgbCss(slide.palette.accent), 0.96);
+  drawStar(
+    ctx,
+    CX,
+    divY,
+    7.5 * (0.65 + 0.35 * alpha) * (beat ? 1 + 0.24 * beat.beatHit : 1),
+    rgbCss(slide.palette.accent),
+    0.96
+  );
 
   // Mensaje emparejado debajo de cada bola
   ctx.fillStyle = "rgba(250, 245, 234, 0.96)";
@@ -1594,7 +1669,7 @@ function drawMessagePlaque(slide, offsetFrac, alpha) {
   ctx.restore();
 }
 
-function drawAct2Carousel(tSec, timing, car) {
+function drawAct2Carousel(tSec, timing, car, beat) {
   if (!car.active) return;
 
   // Renderizar sólo bolas visibles (máx 3) ordenadas por |dist| descendente para Z-order perfecto
@@ -1616,7 +1691,8 @@ function drawAct2Carousel(tSec, timing, car) {
       tSec,
       carouselVel: car.vel,
       arriveAge: item.slide.index === car.activeIdx ? car.arriveAge : 10,
-      timing
+      timing,
+      beat
     });
   }
 
@@ -1625,29 +1701,30 @@ function drawAct2Carousel(tSec, timing, car) {
   const frac = car.pos - baseIdx;
   if (car.pos < 0) {
     const alpha = clamp01(1 + car.pos) * exitFade;
-    drawMessagePlaque(slides[0], car.pos * 0.6, alpha);
+    drawMessagePlaque(slides[0], car.pos * 0.6, alpha, beat);
   } else if (baseIdx >= slides.length - 1) {
-    drawMessagePlaque(slides[slides.length - 1], Math.max(0, frac), exitFade);
+    drawMessagePlaque(slides[slides.length - 1], Math.max(0, frac), exitFade, beat);
   } else {
     const outAlpha = clamp01(1 - frac * 1.75) * exitFade;
     const inAlpha = clamp01((frac - 0.34) / 0.62) * exitFade;
-    if (outAlpha > 0.01) drawMessagePlaque(slides[baseIdx], frac, outAlpha);
-    if (inAlpha > 0.01) drawMessagePlaque(slides[baseIdx + 1], frac - 1, inAlpha);
+    if (outAlpha > 0.01) drawMessagePlaque(slides[baseIdx], frac, outAlpha, beat);
+    if (inAlpha > 0.01) drawMessagePlaque(slides[baseIdx + 1], frac - 1, inAlpha, beat);
   }
 }
 
 /* ==========================================================================
    ACTO 3: Tarjeta genérica final + "Con cariño, Bryan"
    ========================================================================== */
-function drawAct3Finale(pal, tSec, timing) {
+function drawAct3Finale(pal, tSec, timing, beat) {
   const { act2End, act3Dur } = timing;
   if (tSec < act2End - 0.1) return;
 
   const ft = Math.max(0, tSec - (act2End - 0.1));
-  const enterU = clamp01(ft / 0.72);
+  const enterU = clamp01(ft / (timing.beatDur * 2.0));
   const enterEased = easeOutBack(enterU, 0.65);
-  const cardAlpha = clamp01(ft / 0.42);
-  const scale = lerp(0.9, 1.0, enterEased);
+  const cardAlpha = clamp01(ft / (timing.beatDur * 1.15));
+  const cardBeat = beat && ft > timing.beatDur * 2.2 ? 1 + beat.halfTimeHit * 0.005 : 1;
+  const scale = lerp(0.9, 1.0, enterEased) * cardBeat;
 
   const cardW = 900;
   const cardH = 1240;
@@ -1897,24 +1974,27 @@ function drawAct3Finale(pal, tSec, timing) {
 /* ==========================================================================
    Renderizado de un fotograma completo + actualización de UI
    ========================================================================== */
-function renderFrame(tSecRaw) {
+function renderFrame(tSecRaw, { skipDomSync = false } = {}) {
   const timing = getTiming();
   const tSec = Math.max(0, Math.min(timing.totalDur, tSecRaw));
+  const beat = getBeatState(tSec, timing.bpm);
   const car = getCarouselState(tSec, timing);
   const pal = sampleSkyPalette(tSec, timing, car);
 
-  drawBackdropAndParallax(pal, tSec, car.active ? car.vel : 0);
+  drawBackdropAndParallax(pal, tSec, car.active ? car.vel : 0, beat);
   drawTopHeader(pal, tSec, timing, car);
 
   if (tSec < timing.act1Dur + 0.05) {
-    drawAct1Envelope(pal, tSec, timing);
+    drawAct1Envelope(pal, tSec, timing, beat);
   }
-  if (tSec >= timing.act1Dur - 0.34 && tSec < timing.act2End + 0.05) {
-    drawAct2Carousel(tSec, timing, car);
+  if (tSec >= timing.act1Dur - timing.slideDur * 1.1 && tSec < timing.act2End + 0.05) {
+    drawAct2Carousel(tSec, timing, car, beat);
   }
   if (tSec >= timing.act2End - 0.1) {
-    drawAct3Finale(pal, tSec, timing);
+    drawAct3Finale(pal, tSec, timing, beat);
   }
+
+  if (skipDomSync) return;
 
   // Atributos de inspección y etiquetas de estado
   let actKey = "envelope";
@@ -1938,6 +2018,12 @@ function renderFrame(tSecRaw) {
   timeLabel.textContent = `${formatTime(tSec)} / ${formatTime(timing.totalDur)}`;
   actBadge.textContent = badgeText;
 
+  if (beatDot) {
+    const dotScale = state.playing || state.exporting ? (1 + beat.beatHit * 0.65) : 1;
+    beatDot.style.transform = `scale(${dotScale.toFixed(2)})`;
+    beatDot.style.opacity = state.playing || state.exporting ? (0.45 + beat.beatHit * 0.55).toFixed(2) : "0.4";
+  }
+
   jumpEnvelopeBtn.classList.toggle("is-active", actKey === "envelope");
   jumpCarouselBtn.classList.toggle("is-active", actKey === "carousel");
   jumpFinaleBtn.classList.toggle("is-active", actKey === "finale");
@@ -1959,6 +2045,7 @@ function setControlsLocked(locked) {
   exportVideoBtn.disabled = locked || !state.ready;
   cleanModeBtn.disabled = locked || !state.ready;
   paceSelect.disabled = locked;
+  if (bpmInput) bpmInput.disabled = locked;
   msgModeSelect.disabled = locked;
   toInput.disabled = locked;
   senderInput.disabled = locked;
@@ -2028,15 +2115,74 @@ function exitCleanMode() {
 }
 
 /* ==========================================================================
-   Exportación nativa 1080 × 1920 @ 30 fps vía MediaRecorder
+   Exportación nativa 1080 × 1920 @ 30 fps CFR vía WebCodecs H.264 MP4 Fast-Start
+   (con respaldo MediaRecorder sin fragmentación si WebCodecs no está disponible)
    ========================================================================== */
+function waitForVideoMetadata(videoEl, timeoutMs = 2500) {
+  return new Promise((resolve) => {
+    let done = false;
+    const finish = () => {
+      if (done) return;
+      done = true;
+      videoEl.removeEventListener("loadedmetadata", finish);
+      videoEl.removeEventListener("error", finish);
+      clearTimeout(timer);
+      resolve();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    videoEl.addEventListener("loadedmetadata", finish);
+    videoEl.addEventListener("error", finish);
+  });
+}
+
+async function finalizeExportedBlob({ blob, mimeType, ext, expectedDurSec, bpm, modeLabel }) {
+  if (state.exportUrl) {
+    URL.revokeObjectURL(state.exportUrl);
+  }
+  state.exportBlob = blob;
+  state.exportMime = mimeType;
+  state.exportExt = ext;
+  state.exportUrl = URL.createObjectURL(blob);
+
+  const metaReady = waitForVideoMetadata(exportPreviewVideo, 2500);
+  exportPreviewVideo.src = state.exportUrl;
+  exportPreviewVideo.load();
+  await metaReady;
+  exportPreviewVideo.play().catch(() => {});
+
+  const decodedDur = Number.isFinite(exportPreviewVideo.duration) && exportPreviewVideo.duration > 0
+    ? exportPreviewVideo.duration
+    : expectedDurSec;
+  const vw = exportPreviewVideo.videoWidth || W;
+  const vh = exportPreviewVideo.videoHeight || H;
+  const mb = (blob.size / (1024 * 1024)).toFixed(2);
+  const durLabel = `${decodedDur.toFixed(1).replace(/\.0$/, "")} s`;
+
+  exportVideoMeta.textContent = `Video ${vw} × ${vh} · ${durLabel} · ${bpm} BPM · ${ext.toUpperCase()} (${mb} MB) · 30 fps`;
+  exportDownloadBtn.textContent = `Descargar video .${ext.toUpperCase()} (1080p)`;
+
+  try {
+    const testFile = new File([blob], `historia-navidad-1080p-bryan.${ext}`, { type: mimeType });
+    exportShareBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [testFile] }));
+  } catch (err) {
+    exportShareBtn.hidden = true;
+  }
+
+  exportProgressFill.style.width = "100%";
+  exportResultBox.hidden = false;
+  setExportStatus(`¡Listo! ${modeLabel} ${vw} × ${vh} · ${durLabel} a ${bpm} BPM en ${ext.toUpperCase()}.`);
+}
+
 async function exportVideo1080p() {
   if (state.exporting || !state.ready) return;
-  if (typeof MediaRecorder === "undefined") {
-    setExportStatus("Tu navegador no admite grabar video (MediaRecorder). Usa Chrome, Edge o Safari actualizado.", true);
+  const hasWebCodecs = typeof VideoEncoder !== "undefined" && typeof VideoFrame !== "undefined";
+  const hasRecorder = typeof MediaRecorder !== "undefined";
+
+  if (!hasWebCodecs && !hasRecorder) {
+    setExportStatus("Tu navegador no admite grabar video (WebCodecs/MediaRecorder). Usa Chrome, Edge o Safari actualizado.", true);
     return;
   }
-  if (typeof canvas.captureStream !== "function") {
+  if (!hasWebCodecs && typeof canvas.captureStream !== "function") {
     setExportStatus("Tu navegador no admite captura directa del lienzo. Prueba el modo pantalla limpia.", true);
     return;
   }
@@ -2049,22 +2195,101 @@ async function exportVideo1080p() {
   exportResultBox.hidden = true;
   exportProgressBox.hidden = false;
   exportProgressFill.style.width = "0%";
-  exportProgressLabel.textContent = "Grabando historia 1080p… 0%";
 
   const timing = getTiming();
+  const fps = 30;
+  const totalFrames = Math.max(1, Math.round(timing.totalDur * fps));
+  exportProgressLabel.textContent = `Codificando MP4 1080p… 0% (0 / ${totalFrames} fotogramas)`;
+
+  let encodedResult = null;
+  let webCodecsFailedErr = null;
+
+  // Ruta principal: WebCodecs H.264 + Muxer ISO-BMFF MP4 Fast-Start (exactamente 30 fps CFR)
+  if (hasWebCodecs) {
+    try {
+      const encoded = await encodeCanvasToMp4({
+        canvas,
+        width: W,
+        height: H,
+        fps,
+        totalFrames,
+        bitrate: 4_800_000,
+        keyFrameInterval: 60,
+        renderFrameAt: (tSec, _dt, frameIdx) => {
+          state.tSec = tSec;
+          renderFrame(tSec, { skipDomSync: frameIdx % 10 !== 0 && frameIdx !== totalFrames - 1 });
+        },
+        onProgress: ({ pct, frame, totalFrames: tf }) => {
+          exportProgressFill.style.width = `${pct}%`;
+          exportProgressLabel.textContent = `Codificando MP4 1080p… ${pct}% (${frame} / ${tf} fotogramas)`;
+        },
+        shouldCancel: () => state.cancelExportRequested
+      });
+
+      if (encoded && encoded.cancelled) {
+        setExportStatus("Codificación cancelada.");
+        state.exporting = false;
+        exportProgressBox.hidden = true;
+        setControlsLocked(false);
+        updatePlayButtonUi();
+        return;
+      }
+      if (encoded) encodedResult = encoded;
+    } catch (err) {
+      webCodecsFailedErr = err;
+    }
+  }
+
+  if (encodedResult) {
+    await finalizeExportedBlob({
+      blob: encodedResult.blob,
+      mimeType: encodedResult.mimeType,
+      ext: encodedResult.ext,
+      expectedDurSec: encodedResult.durationSec,
+      bpm: timing.bpm,
+      modeLabel: "MP4 Fast-Start"
+    });
+    state.exporting = false;
+    exportProgressBox.hidden = true;
+    setControlsLocked(false);
+    updatePlayButtonUi();
+    return;
+  }
+
+  // Ruta de respaldo: MediaRecorder sin timeslice (un solo archivo continuo, sin fragmentos de 3 s)
+  if (state.cancelExportRequested) {
+    setExportStatus("Codificación cancelada.");
+    state.exporting = false;
+    exportProgressBox.hidden = true;
+    setControlsLocked(false);
+    updatePlayButtonUi();
+    return;
+  }
+  if (!hasRecorder || typeof canvas.captureStream !== "function") {
+    setExportStatus(
+      `No se pudo codificar en MP4 1080p: ${webCodecsFailedErr?.message || "navegador no compatible"}.`,
+      true
+    );
+    state.exporting = false;
+    exportProgressBox.hidden = true;
+    setControlsLocked(false);
+    updatePlayButtonUi();
+    return;
+  }
+
   const durationMs = Math.round(timing.totalDur * 1000);
   const mimeType = pickSupportedVideoMime();
-  const options = { videoBitsPerSecond: 6_500_000 };
+  const options = { videoBitsPerSecond: 4_800_000 };
   if (mimeType) options.mimeType = mimeType;
 
-  // Pintar frame 0 antes de iniciar la grabación
   state.tSec = 0;
   renderFrame(0);
+  exportProgressLabel.textContent = "Grabando respaldo 1080p… 0%";
 
   let stream;
   let recorder;
   try {
-    stream = canvas.captureStream(30);
+    stream = canvas.captureStream(fps);
     try {
       recorder = new MediaRecorder(stream, options);
     } catch (err) {
@@ -2086,6 +2311,7 @@ async function exportVideo1080p() {
     if (ev.data && ev.data.size > 0) chunks.push(ev.data);
   };
 
+  let fallbackBlob = null;
   await new Promise((resolve) => {
     let settled = false;
     const finish = () => {
@@ -2111,41 +2337,14 @@ async function exportVideo1080p() {
         finish();
         return;
       }
-
-      if (state.exportUrl) {
-        URL.revokeObjectURL(state.exportUrl);
-      }
-      const blob = new Blob(chunks, { type: resolvedMime });
-      state.exportBlob = blob;
-      state.exportMime = resolvedMime;
-      state.exportExt = resolvedExt;
-      state.exportUrl = URL.createObjectURL(blob);
-
-      exportPreviewVideo.src = state.exportUrl;
-      exportPreviewVideo.play().catch(() => {});
-
-      const mb = (blob.size / (1024 * 1024)).toFixed(2);
-      const secRound = Math.round(timing.totalDur);
-      exportVideoMeta.textContent = `Video 1080 × 1920 · ${secRound} s · ${resolvedExt.toUpperCase()} (${mb} MB)`;
-      exportDownloadBtn.textContent = `Descargar video .${resolvedExt.toUpperCase()} (1080p)`;
-
-      // Mostrar botón nativo de compartir cuando el dispositivo lo soporte
-      try {
-        const testFile = new File([blob], `historia-navidad-1080p-bryan.${resolvedExt}`, { type: resolvedMime });
-        exportShareBtn.hidden = !(navigator.canShare && navigator.canShare({ files: [testFile] }));
-      } catch (err) {
-        exportShareBtn.hidden = true;
-      }
-
-      exportProgressFill.style.width = "100%";
-      exportResultBox.hidden = false;
-      setExportStatus(`¡Listo! Historia Full HD (1080 × 1920) en ${resolvedExt.toUpperCase()} de ${secRound} s.`);
+      fallbackBlob = new Blob(chunks, { type: resolvedMime });
       finish();
     };
 
     const startTs = performance.now();
     try {
-      recorder.start(350);
+      // Sin timeslice para emitir un único archivo completo y evitar cortes de 3 s
+      recorder.start();
     } catch (err) {
       setExportStatus(`No se pudo iniciar MediaRecorder: ${err.message || err}`, true);
       finish();
@@ -2165,7 +2364,7 @@ async function exportVideo1080p() {
 
       const pct = Math.min(99, Math.round((clampedMs / durationMs) * 100));
       exportProgressFill.style.width = `${pct}%`;
-      exportProgressLabel.textContent = `Grabando historia 1080p… ${pct}%`;
+      exportProgressLabel.textContent = `Grabando respaldo 1080p… ${pct}%`;
 
       if (elapsedMs >= durationMs) {
         if (recorder.state !== "inactive") recorder.stop();
@@ -2175,6 +2374,17 @@ async function exportVideo1080p() {
     };
     requestAnimationFrame(stepRecord);
   });
+
+  if (fallbackBlob) {
+    await finalizeExportedBlob({
+      blob: fallbackBlob,
+      mimeType: resolvedMime,
+      ext: resolvedExt,
+      expectedDurSec: timing.totalDur,
+      bpm: timing.bpm,
+      modeLabel: "Historia"
+    });
+  }
 
   state.exporting = false;
   exportProgressBox.hidden = true;
@@ -2219,7 +2429,21 @@ async function shareExportedVideo() {
    ========================================================================== */
 function syncTimingLabel() {
   const timing = getTiming();
-  specDuration.textContent = `${Math.round(timing.totalDur)} s`;
+  const durStr = timing.totalDur.toFixed(1).replace(/\.0$/, "");
+  specDuration.textContent = `${durStr} s`;
+  if (specBpm) specBpm.textContent = `${timing.bpm} BPM (4/4)`;
+  if (paceSelect) {
+    const beatDur = 60 / timing.bpm;
+    const fmt = (p) => Math.round((p.act1Beats + slides.length * p.beatsPerGlobe + p.act3Beats) * beatDur);
+    const opts = {
+      rapido: `Rápido (~${fmt(PACE_PRESETS.rapido)} s · ½ compás/bola)`,
+      historia: `Historia (~${fmt(PACE_PRESETS.historia)} s · 1 compás/bola · ${timing.bpm} BPM)`,
+      pausado: `Pausado (~${fmt(PACE_PRESETS.pausado)} s · 6 tiempos/bola)`
+    };
+    Array.from(paceSelect.options).forEach((opt) => {
+      if (opts[opt.value]) opt.textContent = opts[opt.value];
+    });
+  }
   scrubber.max = timing.totalDur.toFixed(2);
   if (state.tSec > timing.totalDur) state.tSec = timing.totalDur;
   if (state.ready) renderFrame(state.tSec);
@@ -2330,6 +2554,21 @@ paceSelect.addEventListener("change", () => {
   state.paceKey = paceSelect.value in PACE_PRESETS ? paceSelect.value : "historia";
   syncTimingLabel();
 });
+
+if (bpmInput) {
+  bpmInput.addEventListener("input", () => {
+    const val = Number(bpmInput.value);
+    if (!Number.isFinite(val) || val < 60 || val > 220) return;
+    state.bpm = Math.round(val);
+    syncTimingLabel();
+  });
+  bpmInput.addEventListener("change", () => {
+    const val = Math.max(60, Math.min(220, Math.round(Number(bpmInput.value) || DEFAULT_BPM)));
+    bpmInput.value = String(val);
+    state.bpm = val;
+    syncTimingLabel();
+  });
+}
 
 msgModeSelect.addEventListener("change", () => {
   state.msgMode = msgModeSelect.value === "trabajo" ? "trabajo" : "wishes";
